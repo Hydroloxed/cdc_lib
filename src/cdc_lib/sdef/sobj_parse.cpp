@@ -4,6 +4,7 @@
 #include <cdc_lib/sdef/sdef_node.h>
 #include <cdc_lib/sdef/sdef_type.h>
 #include <cdc_lib/sdef/sobj_node.h>
+#include <memory>
 #include <score/binary_io/binio_strings.h>
 
 namespace cdc_lib::sdef
@@ -48,11 +49,11 @@ namespace cdc_lib::sdef
             return {};
         }
 
-        sobj_node parse_sobj_impl( sdef_node* a_sdef,
-                                   sobj_node* a_parent,
-                                   resource::reloc_istream& a_data );
+        std::unique_ptr<sobj_node> parse_sobj_impl( sdef_node* a_sdef,
+                                                    sobj_node* a_parent,
+                                                    resource::reloc_istream& a_data );
         
-        void read_var( sobj_node& a_node,
+        void read_var( std::unique_ptr<sobj_node>& a_node,
                        sdef_node* a_sdef,
                        resource::reloc_istream& a_data )
         {
@@ -63,13 +64,13 @@ namespace cdc_lib::sdef
                 assert( type );
                 if( type->is_enum() )
                 {
-                    a_node.var_data.data = read_primitive( a_data, type->as_enum().underlying_type );
+                    a_node->var_data.data = read_primitive( a_data, type->as_enum().underlying_type );
                 }
                 else if( type->is_struct() )
                 {
-                    a_node = parse_sobj_impl( type, &a_node, a_data);
+                    a_node = parse_sobj_impl( type, a_node.get(), a_data);
                     // Set the sdef pointer to the variable instead of the struct
-                    a_node.sdef = a_sdef;
+                    a_node->sdef = a_sdef;
                 }
                 else
                 {
@@ -78,25 +79,24 @@ namespace cdc_lib::sdef
             }
             else
             {
-                a_node.var_data.data = read_primitive( a_data, var.type.primitive_type );
+                a_node->var_data.data = read_primitive( a_data, var.type.primitive_type );
             }
         }
 
-        sobj_node parse_sobj_impl( sdef_node* a_sdef,
-                                   sobj_node* a_parent,
-                                   resource::reloc_istream& a_data )
+        std::unique_ptr<sobj_node> parse_sobj_impl( sdef_node* a_sdef,
+                                                    sobj_node* a_parent,
+                                                    resource::reloc_istream& a_data )
         {
-            sobj_node node{};
-            node.sdef = a_sdef;
-            node.parent = a_parent;
+            auto node = std::make_unique< sobj_node >();
+            node->sdef = a_sdef;
+            node->parent = a_parent;
             if( a_sdef->is_struct() )
             {
                 for( const auto& child : a_sdef->children )
                 {
                     if( child->is_var() )
                     {
-                        node.children.push_back( std::make_unique< sobj_node >(
-                            parse_sobj_impl( child.get(), &node, a_data ) ) );
+                        node->children.push_back(  parse_sobj_impl( child.get(), node.get(), a_data ) );
                     }
                 }
             }
@@ -108,8 +108,8 @@ namespace cdc_lib::sdef
         }
     }
 
-    sobj_node parse_sobj( sdef_node* a_root_struct,
-                          resource::reloc_istream& a_data )
+    std::unique_ptr<sobj_node> parse_sobj( sdef_node* a_root_struct,
+                                           resource::reloc_istream& a_data )
     {
         return parse_sobj_impl( a_root_struct, nullptr, a_data );
     }

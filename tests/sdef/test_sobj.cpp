@@ -34,9 +34,9 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data );
         auto empty_struct_sdef = cdc_lib::sdef::parse_sdef( "<Struct name=\"EmptyStruct\" />" );
         auto sobj = cdc_lib::sdef::parse_sobj( &empty_struct_sdef, streams.ristream );
-        CHECK(sobj.sdef == &empty_struct_sdef);
-        CHECK(sobj.parent == nullptr);
-        CHECK(sobj.children.size() == 0);
+        CHECK(sobj->sdef == &empty_struct_sdef);
+        CHECK(sobj->parent == nullptr);
+        CHECK(sobj->children.size() == 0);
     };
 
     SECTION( "can parse a uint8" )
@@ -46,11 +46,11 @@ TEST_CASE( "sobj", "[sdef]" )
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="uint8" /></Struct>)" );
         auto* sdef_var = sdef.children.at(0).get();
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.sdef == &sdef);
-        CHECK(sobj.parent == nullptr);
-        CHECK(sobj.children.size() == 1);
-        CHECK(sobj.children.at(0)->sdef == sdef_var);
-        CHECK(sobj.children.at(0)->var_data.as_uint() == 0x01);
+        CHECK(sobj->sdef == &sdef);
+        CHECK(sobj->parent == nullptr);
+        CHECK(sobj->children.size() == 1);
+        CHECK(sobj->children.at(0)->sdef == sdef_var);
+        CHECK(sobj->children.at(0)->var_data.as_uint() == 0x01);
         CHECK(streams.ristream.tell() == 1);
     };
 
@@ -60,7 +60,7 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="uint16" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_uint() == std::numeric_limits<std::uint16_t>::max());
+        CHECK(sobj->children.at(0)->var_data.as_uint() == std::numeric_limits<std::uint16_t>::max());
     };
 
     SECTION( "can parse a uint32" )
@@ -69,7 +69,7 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="uint32" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_uint() == std::numeric_limits<std::uint32_t>::max());
+        CHECK(sobj->children.at(0)->var_data.as_uint() == std::numeric_limits<std::uint32_t>::max());
     };
 
     SECTION( "can parse a uint64" )
@@ -78,7 +78,7 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="uint64" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_uint() == std::numeric_limits<std::uint64_t>::max());
+        CHECK(sobj->children.at(0)->var_data.as_uint() == std::numeric_limits<std::uint64_t>::max());
     };
 
     SECTION( "can parse a int8" )
@@ -87,7 +87,7 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="int8" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_int() == -1);
+        CHECK(sobj->children.at(0)->var_data.as_int() == -1);
     };
 
     SECTION( "can parse a int16" )
@@ -96,7 +96,7 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="int16" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_int() == -1);
+        CHECK(sobj->children.at(0)->var_data.as_int() == -1);
     };
 
     SECTION( "can parse a int32" )
@@ -105,7 +105,7 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="int32" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_int() == -1);
+        CHECK(sobj->children.at(0)->var_data.as_int() == -1);
     };
 
     SECTION( "can parse a int32" )
@@ -114,7 +114,7 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="int64" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_int() == -1);
+        CHECK(sobj->children.at(0)->var_data.as_int() == -1);
     };
 
     SECTION( "can parse a bool8 - 1 is true" )
@@ -123,7 +123,7 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="bool8" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_bool() == true);
+        CHECK(sobj->children.at(0)->var_data.as_bool() == true);
     };
 
     SECTION( "can parse a bool8 - 0 is false" )
@@ -132,7 +132,7 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="bool8" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_bool() == false);
+        CHECK(sobj->children.at(0)->var_data.as_bool() == false);
     };
 
     SECTION( "can parse a bool8 - other values are true" )
@@ -141,7 +141,7 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="bool8" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_bool() == true);
+        CHECK(sobj->children.at(0)->var_data.as_bool() == true);
     };
 
     SECTION( "can parse a float32" )
@@ -150,7 +150,7 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="float32" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_float32() == 123.0f);
+        CHECK(sobj->children.at(0)->var_data.as_float32() == 123.0f);
     };
 
     SECTION( "can parse a float64" )
@@ -159,7 +159,7 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="float64" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_float64() == 123.0);
+        CHECK(sobj->children.at(0)->var_data.as_float64() == 123.0);
     };
 
     const cdc_lib::resource::cooked_relocation k_relocation =
@@ -174,7 +174,7 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data, relocations, 4 );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="string" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_string() == "hello");
+        CHECK(sobj->children.at(0)->var_data.as_string() == "hello");
         CHECK(streams.ristream.tell() == 4);
     };
 
@@ -184,7 +184,7 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data, {}, 4 );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="string" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_string() == "");
+        CHECK(sobj->children.at(0)->var_data.as_string() == "");
     };
 
     SECTION( "can parse an empty string" )
@@ -194,7 +194,7 @@ TEST_CASE( "sobj", "[sdef]" )
         auto streams = setup_stream( data, relocations, 4 );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="string" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_string() == "");
+        CHECK(sobj->children.at(0)->var_data.as_string() == "");
     };
 
     SECTION( "enums are parsed as their underlying type" )
@@ -207,7 +207,7 @@ TEST_CASE( "sobj", "[sdef]" )
                 <Var name="SomeSuperVariable" type="SomeSuperEnum" />
             </Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj.children.at(0)->var_data.as_uint() == 0x3412);
+        CHECK(sobj->children.at(0)->var_data.as_uint() == 0x3412);
     };
 
     SECTION( "can parse nested structs" )
@@ -225,12 +225,12 @@ TEST_CASE( "sobj", "[sdef]" )
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
         const auto* sdef_var1 = sdef.children.at(1).get();
         const auto* sdef_var2 = sdef.children.at(2).get();
-        REQUIRE(sobj.children.size() == 2);
-        REQUIRE(sobj.children.at(0)->children.size() == 0);
-        CHECK(sobj.children.at(0)->var_data.as_uint() == 0x12);
-        CHECK(sobj.children.at(0)->sdef == sdef_var1);
-        REQUIRE(sobj.children.at(1)->children.size() == 1);
-        CHECK(sobj.children.at(1)->children.at(0)->var_data.as_uint() == 0x34);
-        CHECK(sobj.children.at(1)->sdef == sdef_var2);
+        REQUIRE(sobj->children.size() == 2);
+        REQUIRE(sobj->children.at(0)->children.size() == 0);
+        CHECK(sobj->children.at(0)->var_data.as_uint() == 0x12);
+        CHECK(sobj->children.at(0)->sdef == sdef_var1);
+        REQUIRE(sobj->children.at(1)->children.size() == 1);
+        CHECK(sobj->children.at(1)->children.at(0)->var_data.as_uint() == 0x34);
+        CHECK(sobj->children.at(1)->sdef == sdef_var2);
     };
 };
