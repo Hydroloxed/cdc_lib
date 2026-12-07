@@ -26,5 +26,6 @@ target_include_directories( cdc_lib INTERFACE
   src )
 
 if( CDC_LIB_BUILD_TOOLS )
+    add_subdirectory( apps )
     add_subdirectory( tools )
 endif()
