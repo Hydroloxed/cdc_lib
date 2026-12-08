@@ -1,11 +1,4 @@
 #include "dtpedit.h"
-#include "cdc_lib/resource/rsrc_reloc_input_stream.h"
-#include "cdc_lib/resource/rsrc_relocation.h"
-#include "cdc_lib/resource/tras/pc_w/tras_pc_w_relocation.h"
-#include "cdc_lib/sdef/sdef_node.h"
-#include "cdc_lib/sdef/sobj_node.h"
-#include "cdc_lib/sdef/sobj_parse.h"
-#include "score/binary_io/binary_io.h"
 #include "ui_dtpedit.h"
 #include <QAbstractItemModel>
 #include <QApplication>
@@ -15,8 +8,15 @@
 #include <QTimer>
 #include <Qt>
 #include <bit>
+#include <cdc_lib/resource/rsrc_reloc_input_stream.h>
+#include <cdc_lib/resource/rsrc_relocation.h>
+#include <cdc_lib/resource/tras/pc_w/tras_pc_w_relocation.h>
+#include <cdc_lib/sdef/sdef_node.h>
 #include <cdc_lib/sdef/sdef_parse.h>
+#include <cdc_lib/sdef/sobj_node.h>
+#include <cdc_lib/sdef/sobj_parse.h>
 #include <exception>
+#include <score/binary_io/binary_io.h>
 #include <string>
 
 class dtp_edit_tree_model : public QAbstractItemModel
