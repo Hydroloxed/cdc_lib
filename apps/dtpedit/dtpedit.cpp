@@ -41,7 +41,6 @@ public:
         beginResetModel();
         root_node = a_root;
         endResetModel();
-        // recreate_impl(a_root, QModelIndex{});
     }
 
     QVariant data(const QModelIndex& a_index, int a_role) const override
@@ -111,20 +110,17 @@ public:
 
     QModelIndex index(int a_row, int a_column, const QModelIndex& a_parent = {}) const override
     {
-        printf("index %d,%d,%p row %d,col%d\n", a_parent.row(), a_parent.column(), a_parent.constInternalPointer(), a_row, a_column);
         if(a_parent.isValid() && (a_row < 0 || a_row >= rowCount(a_parent)
            || a_column < 0 || a_column >= columnCount(a_parent)))
            return {};
         
         if(!a_parent.isValid())
         {
-            printf("    invalid parent\n");
             return createIndex(a_row, a_column, root_node);
         }
 
         const auto* node = find_index(a_parent);
         assert(node);
-        printf("    child %d\n", a_row);
         const auto& child = node->children.at(a_row);
 
         return createIndex(a_row, a_column, child.get());
@@ -132,7 +128,6 @@ public:
 
     QModelIndex parent(const QModelIndex& a_index) const override
     {
-        printf("parenting %d,%d,%p %s\n", a_index.row(), a_index.column(), a_index.constInternalPointer(), a_index.constInternalPointer() == root_node ? "(root)" : "");
         if(!a_index.isValid())
             return {};
     
@@ -140,13 +135,11 @@ public:
         assert(node);
         if(node->parent == root_node)
         {
-            printf("    is root\n");
             return createIndex(0, 0, root_node);
         }
         const auto* parent = node->parent;
         if(!parent)
         {
-            printf("    no sobj parent\n");
             return {};
         }
         int row = -1;
@@ -159,7 +152,6 @@ public:
             }
         }
         assert(row != -1);
-        printf("    parent found\n");
         return createIndex(row, 0, parent);
     }
 
@@ -170,7 +162,6 @@ public:
         if(a_parent.column() > 0)
             return 0;
         const cdc_lib::sdef::sobj_node* node = find_index(a_parent);
-        printf("rowCount %p %d\n", node, node ? node->children.size() : 1);
         return node ? node->children.size() : 1;
     }
 
@@ -181,19 +172,12 @@ public:
 private:
     [[nodiscard]] const cdc_lib::sdef::sobj_node* find_index(const QModelIndex& a_qt) const
     {
-        // printf("Finding %d,%d,%p\n", a_qt.row(), a_qt.column(), a_qt.constInternalPointer());
         const cdc_lib::sdef::sobj_node* node = static_cast< const cdc_lib::sdef::sobj_node* >(a_qt.constInternalPointer());
         if(!node)
         {
             return root_node;
         }
         return node;
-        // QModelIndex real_index = a_qt.siblingAtColumn(0);
-        // if(qt_to_sobj.contains(real_index))
-        // {
-        //     return qt_to_sobj.at(real_index);
-        // }
-        // return nullptr;
     }
 
     std::map<QModelIndex, cdc_lib::sdef::sobj_node*> qt_to_sobj;
