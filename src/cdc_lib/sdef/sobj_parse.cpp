@@ -54,6 +54,7 @@ namespace cdc_lib::sdef
                                                     resource::reloc_istream& a_data );
         
         void read_var( std::unique_ptr<sobj_node>& a_node,
+                       sobj_node* a_parent,
                        sdef_node* a_sdef,
                        resource::reloc_istream& a_data )
         {
@@ -68,7 +69,7 @@ namespace cdc_lib::sdef
                 }
                 else if( type->is_struct() )
                 {
-                    a_node = parse_sobj_impl( type, a_node.get(), a_data);
+                    a_node = parse_sobj_impl( type, a_parent, a_data);
                     // Set the sdef pointer to the variable instead of the struct
                     a_node->sdef = a_sdef;
                 }
@@ -102,7 +103,7 @@ namespace cdc_lib::sdef
             }
             else if( a_sdef->is_var() )
             {
-                read_var( node, a_sdef, a_data );
+                read_var( node, a_parent, a_sdef, a_data );
             }
             return node;
         }

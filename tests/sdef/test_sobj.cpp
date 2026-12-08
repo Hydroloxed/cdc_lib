@@ -231,6 +231,8 @@ TEST_CASE( "sobj", "[sdef]" )
         CHECK(sobj->children.at(0)->sdef == sdef_var1);
         REQUIRE(sobj->children.at(1)->children.size() == 1);
         CHECK(sobj->children.at(1)->children.at(0)->var_data.as_uint() == 0x34);
+        CHECK(sobj->children.at(1)->children.at(0)->parent == sobj->children.at(1).get());
         CHECK(sobj->children.at(1)->sdef == sdef_var2);
+        CHECK(sobj->children.at(1)->parent == sobj.get());
     };
 };
