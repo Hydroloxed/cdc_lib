@@ -13,10 +13,10 @@
 #include <QFileDialog>
 #include <QMessageBox>
 #include <QTimer>
+#include <Qt>
 #include <bit>
 #include <cdc_lib/sdef/sdef_parse.h>
 #include <exception>
-#include <qabstractitemmodel.h>
 #include <string>
 
 class dtp_edit_tree_model : public QAbstractItemModel
@@ -88,6 +88,10 @@ public:
 
     Qt::ItemFlags flags(const QModelIndex& a_index) const override
     {
+        if(root_node == &dummy_data)
+            return {};
+        if(find_index(a_index))
+            return Qt::ItemIsEnabled;
         return {};
     }
 
