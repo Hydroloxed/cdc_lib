@@ -108,7 +108,7 @@ TEST_CASE( "sobj", "[sdef]" )
         CHECK(sobj->children.at(0)->var_data.as_int() == -1);
     };
 
-    SECTION( "can parse a int32" )
+    SECTION( "can parse a int64" )
     {
         const std::string data = "\xff\xff\xff\xff\xff\xff\xff\xff";
         auto streams = setup_stream( data );
