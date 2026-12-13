@@ -48,7 +48,7 @@ TEST_CASE( "sdef", "[sdef]" )
 
     SECTION( "can't have multiple root nodes" )
     {
-        CHECK_THROWS( cdc_lib::sdef::parse_sdef( "<struct /><struct />" ) );
+        CHECK_THROWS( cdc_lib::sdef::parse_sdef( "<struct name=\"X\"/><struct />" ) );
     };
 
     SECTION( "a struct can't have an empty name" )
