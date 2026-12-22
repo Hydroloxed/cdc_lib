@@ -147,6 +147,23 @@ TEST_CASE( "compression", "[file]" )
         CHECK_THROWS( decompress( data, sizeof data ) );
     };
 
+    SECTION( "throws on invalid block type" )
+    {
+        const char data[] =
+            "CDRM" // magic
+            "\0\0\0\0" // version
+            "\1\0\0\0" // block count
+            "\0\0\0\0" // num padding bytes
+            // block 0
+            "\42" // type=???
+            "\5\0\0" // uncompressed size
+            "\5\0\0\0" // compressed size
+            "\0\0\0\0\0\0\0\0" // pad to 0x10
+            // block 0 data
+            "Hello";
+        CHECK_THROWS( decompress( data, sizeof data ) );
+    };
+
     SECTION( "zlib-compressed block" )
     {
         const char data[] =
