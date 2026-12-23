@@ -33,7 +33,7 @@ namespace cdc_lib::resource
 
     reloc_istream::scope* reloc_istream::start_scope( std::size_t a_offset, std::string_view a_debug_name )
     {
-        auto* s = &scope_stack.emplace( a_offset, 0, std::string{ a_debug_name } );
+        auto* s = &scope_stack.emplace( top_level_scope.offset + a_offset, 0, std::string{ a_debug_name } );
         update_scope();
         return s;
     }
@@ -43,7 +43,7 @@ namespace cdc_lib::resource
         const auto* relocation_here = try_read_relocation();
         if( !relocation_here || relocation_here->is_external() )
             return nullptr;
-        return start_scope( relocation_here->dest_ptr_offset + top_level_scope.offset, a_debug_name );
+        return start_scope( relocation_here->dest_ptr_offset, a_debug_name );
     }
 
     void reloc_istream::end_scope()
