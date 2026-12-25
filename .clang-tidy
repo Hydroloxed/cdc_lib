@@ -30,6 +30,7 @@ Checks: >
     -readability-redundant-member-init,
     -readability-uppercase-literal-suffix
 CheckOptions:
+    cppcoreguidelines-avoid-do-while.IgnoreMacros: true
     misc-non-private-member-variables-in-classes.IgnoreClassesWithAllMemberVariablesBeingPublic: 'true'
     readability-implicit-bool-conversion.AllowIntegerConditions: 'true'
     readability-implicit-bool-conversion.AllowPointerConditions: 'true'
