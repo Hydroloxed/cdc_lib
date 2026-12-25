@@ -34,6 +34,13 @@ public:
         root_node{&dummy_data}
     {}
 
+    void reset()
+    {
+        beginResetModel();
+        root_node = &dummy_data;
+        endResetModel();
+    }
+
     void recreate(cdc_lib::sdef::sobj_node* a_root)
     {
         qt_to_sobj.clear();
@@ -240,6 +247,7 @@ void dtp_edit::compile()
 
     try
     {
+        sobj_tree_model->reset();
         compiled_sobj.reset();
         auto input_interface = score::binary_io::open_file(file_name, endian);
         std::vector<cdc_lib::resource::cooked_relocation> relocations;
