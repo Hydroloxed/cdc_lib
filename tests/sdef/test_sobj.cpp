@@ -92,20 +92,20 @@ TEST_CASE( "sobj", "[sdef]" )
 
     SECTION( "can parse a int16" )
     {
-        const std::string data = "\xff\xff";
+        const std::string data = "\x2e\xfb";
         auto streams = setup_stream( data );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="int16" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj->children.at(0)->var_data.as_int() == -1);
+        CHECK(sobj->children.at(0)->var_data.as_int() == -1234);
     };
 
     SECTION( "can parse a int32" )
     {
-        const std::string data = "\xff\xff\xff\xff";
+        const std::string data = "\x2e\xfb\xff\xff";
         auto streams = setup_stream( data );
         auto sdef = cdc_lib::sdef::parse_sdef( R"(<Struct name="EmptyStruct"><Var name="Var1" type="int32" /></Struct>)" );
         auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
-        CHECK(sobj->children.at(0)->var_data.as_int() == -1);
+        CHECK(sobj->children.at(0)->var_data.as_int() == -1234);
     };
 
     SECTION( "can parse a int64" )
