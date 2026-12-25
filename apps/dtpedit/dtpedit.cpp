@@ -65,6 +65,8 @@ public:
                 case ci_value:
                 {
                     const auto& data = sobj->var_data;
+                    if(data.is_null())
+                        return "";
                     if(data.is_bool())
                         return data.as_bool() ? "true" : "false";
                     if(data.is_int())

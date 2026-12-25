@@ -252,6 +252,20 @@ TEST_CASE( "sobj", "[sdef]" )
         CHECK(sobj->children.at(0)->var_data.as_uint() == 1);
     }
 
+    SECTION( "can parse null pointers" )
+    {
+        const std::string data = std::string{"\0\0\0\0", 4};
+        auto streams = setup_stream( data );
+        auto sdef = cdc_lib::sdef::parse_sdef( R"(
+            <Struct name="SomeSuperStruct">
+                <Var name="SomeVar" type="uint32*" />
+            </Struct>)" );
+        auto sobj = cdc_lib::sdef::parse_sobj( &sdef, streams.ristream );
+        auto* sdef_var1 = sdef.children.at(0).get();
+        CHECK(sobj->children.at(0)->sdef == sdef_var1);
+        CHECK(sobj->children.at(0)->var_data.is_null());
+    }
+
     SECTION( "can parse stuff after pointers" )
     {
         const std::string data = std::string{"\0\0\0\0\2\0\0\0\1\0\0\0", 12};

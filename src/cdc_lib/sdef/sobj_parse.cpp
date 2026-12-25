@@ -112,10 +112,16 @@ namespace cdc_lib::sdef
                             resource::cooked_relocation* reloc = a_data.try_read_relocation();
                             assert( child->as_var().type.pointer_levels == 1 &&
                                     "Sorry, only single-level pointers are supported" );
-                            assert( reloc && "Null pointers are not yet supported" );
-                            assert( reloc->is_internal() && "Only internal pointers are supported" );
 
-                            pending_pointers.emplace_back( node->children.size() - 1, reloc );
+                            if( reloc )
+                            {
+                                assert( reloc->is_internal() && "Only internal pointers are supported" );
+                                pending_pointers.emplace_back( node->children.size() - 1, reloc );
+                            }
+                            else
+                            {
+                                // Null pointer.
+                            }
                         }
                     }
                 }
