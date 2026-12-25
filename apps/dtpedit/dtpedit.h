@@ -25,7 +25,6 @@ public:
     void open();
 
     Ui_MainWindow* ui{};
-    bool has_reloc_table{true};
     std::string file_name{};
     std::optional< cdc_lib::sdef::sdef_node > compiled_sdef;
     std::unique_ptr< cdc_lib::sdef::sobj_node > compiled_sobj;

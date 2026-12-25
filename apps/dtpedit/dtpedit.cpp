@@ -196,11 +196,7 @@ dtp_edit::dtp_edit(QWidget* a_parent) :
     ui->setupUi(this);
     ui->openButton->setDefaultAction(ui->actionOpen);
     ui->compileButton->setDefaultAction(ui->actionCompile);
-    ui->hasRelocTableCheckBox->setChecked(has_reloc_table);
-    connect(ui->hasRelocTableCheckBox, &QCheckBox::clicked, this, [this](bool a_checked)
-    {
-        has_reloc_table = a_checked;
-    } );
+    ui->hasRelocTableCheckBox->setChecked(true);
 
     connect(ui->actionCompile, &QAction::triggered, this, [this](bool)
     {
@@ -238,12 +234,14 @@ void dtp_edit::compile()
 
     std::string root_struct_name = ui->rootStructLineEdit->text().toStdString();
     cdc_lib::sdef::sdef_node* root_struct = compiled_sdef->find_type(root_struct_name);
+    const bool has_reloc_table = ui->hasRelocTableCheckBox->isChecked();
+    const bool big_endian = ui->bigEndianCheckBox->isChecked();
+    const std::endian endian = big_endian ? std::endian::big : std::endian::little;
 
     try
     {
         compiled_sobj.reset();
-        // TODO: Hardcoded big endian!
-        auto input_interface = score::binary_io::open_file(file_name, std::endian::big);
+        auto input_interface = score::binary_io::open_file(file_name, endian);
         std::vector<cdc_lib::resource::cooked_relocation> relocations;
         if(has_reloc_table)
         {

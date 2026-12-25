@@ -47,6 +47,13 @@
             </property>
            </widget>
           </item>
+          <item>
+           <widget class="QCheckBox" name="bigEndianCheckBox">
+            <property name="text">
+             <string>Big endian</string>
+            </property>
+           </widget>
+          </item>
          </layout>
         </widget>
        </item>
