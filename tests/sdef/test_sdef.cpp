@@ -131,6 +131,7 @@ TEST_CASE( "sdef", "[sdef]" )
             cdc_lib::sdef::parse_sdef( std::string{"<struct name=\"somesuperstruct\"><var name=\"whatever\" type=\""} + a_typestr + "\" /></struct>" );
         };
         CHECK_THROWS( test_case("uint32*abcvsdfgh") );
+        CHECK_THROWS( test_case("*uint32") );
         CHECK_THROWS( test_case("uint32^") );
     }
 
