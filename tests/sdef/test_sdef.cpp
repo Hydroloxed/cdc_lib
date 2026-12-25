@@ -115,6 +115,7 @@ TEST_CASE( "sdef", "[sdef]" )
             std::string sdef_str = std::string{R"(<struct name="SomeSuperStruct"><var name="SomeVar" type=")"} + type + R"(" /></struct>)";
             const auto sdef_tree = parse_sdef( sdef_str );
             CHECK( sdef_tree.children.at(0)->as_var().type.primitive_type == primitive_type );
+            CHECK( sdef_tree.children.at(0)->as_var().type.pointer_levels == 0 );
         }
     };
 
@@ -122,6 +123,45 @@ TEST_CASE( "sdef", "[sdef]" )
     {
         CHECK_THROWS( cdc_lib::sdef::parse_sdef( R"(<struct name="SomeSuperStruct"><var name="SomeVar" type="MadeUpType"/></struct>)" ) );
     };
+
+    SECTION( "throws on invalid pointer syntax" )
+    {
+        auto test_case = [](const char* a_typestr)
+        {
+            cdc_lib::sdef::parse_sdef( std::string{"<struct name=\"somesuperstruct\"><var name=\"whatever\" type=\""} + a_typestr + "\" /></struct>" );
+        };
+        CHECK_THROWS( test_case("uint32*abcvsdfgh") );
+        CHECK_THROWS( test_case("uint32^") );
+    }
+
+    SECTION( "variables can have pointer types" )
+    {
+        using namespace cdc_lib::sdef;
+
+        const auto sdef_tree = cdc_lib::sdef::parse_sdef( R"(
+            <Struct name="SomeSuperStruct">
+                <Var name="SomeVar1" type="uint32*" />
+                <Var name="SomeVar2" type="uint32**" />
+            </Struct>)" );
+        CHECK( sdef_tree.children.at(0)->as_var().type.primitive_type == sdef_primitive_type::uint32 );
+        CHECK( sdef_tree.children.at(0)->as_var().type.pointer_levels == 1 );
+        CHECK( sdef_tree.children.at(1)->as_var().type.primitive_type == sdef_primitive_type::uint32 );
+        CHECK( sdef_tree.children.at(1)->as_var().type.pointer_levels == 2 );
+    }
+
+    SECTION( "variables can have pointer types to structs" )
+    {
+        using namespace cdc_lib::sdef;
+
+        const auto sdef_tree = cdc_lib::sdef::parse_sdef( R"(
+            <Struct name="SomeSuperStruct">
+                <Struct name="AnotherStruct">
+                </Struct>
+                <Var name="SomeVar" type="AnotherStruct*" />
+            </Struct>)" );
+        CHECK( sdef_tree.children.at(1)->as_var().type.type == sdef_tree.children.at(0).get() );
+        CHECK( sdef_tree.children.at(1)->as_var().type.pointer_levels == 1 );
+    }
 
     SECTION( "an enum needs a name and an underlying type" )
     {

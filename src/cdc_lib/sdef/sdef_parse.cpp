@@ -68,13 +68,18 @@ namespace cdc_lib::sdef
         {
             sdef_type_ref type;
             type.type_name = a_type_name;
-            type.primitive_type = get_primitive_type( a_type_name );
+            std::string_view type_name = a_type_name;
+            for( auto it = a_type_name.rbegin(); it != a_type_name.rend() && *it == '*'; it++ )
+                type.pointer_levels++;
+            if( type.pointer_levels != 0 )
+                type_name = type_name.substr( 0, type_name.size() - type.pointer_levels );
+            type.primitive_type = get_primitive_type( type_name );
 
             if( type.primitive_type == sdef_primitive_type::none )
             {
-                type.type = a_node->find_type( a_type_name );
+                type.type = a_node->find_type( type_name );
                 if( type.type == nullptr )
-                    throw std::runtime_error{"Invalid type " + std::string{a_type_name}};
+                    throw std::runtime_error{"Invalid type " + std::string{type_name}};
             }
             return type;
         }

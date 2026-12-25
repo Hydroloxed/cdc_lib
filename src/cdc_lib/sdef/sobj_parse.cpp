@@ -93,12 +93,39 @@ namespace cdc_lib::sdef
             node->parent = a_parent;
             if( a_sdef->is_struct() )
             {
+                std::vector< std::pair< std::size_t, resource::cooked_relocation* > > pending_pointers{};
                 for( const auto& child : a_sdef->children )
                 {
                     if( child->is_var() )
                     {
-                        node->children.push_back(  parse_sobj_impl( child.get(), node.get(), a_data ) );
+                        if( child->as_var().type.pointer_levels == 0 )
+                        {
+                            node->children.push_back( parse_sobj_impl( child.get(), node.get(), a_data ) );
+                        }
+                        else
+                        {
+                            auto var = std::make_unique< sobj_node >();
+                            var->sdef = child.get();
+                            var->parent = node.get();
+                            node->children.push_back( std::move(var) );
+
+                            resource::cooked_relocation* reloc = a_data.try_read_relocation();
+                            assert( child->as_var().type.pointer_levels == 1 &&
+                                    "Sorry, only single-level pointers are supported" );
+                            assert( reloc && "Null pointers are not yet supported" );
+                            assert( reloc->is_internal() && "Only internal pointers are supported" );
+
+                            pending_pointers.emplace_back( node->children.size() - 1, reloc );
+                        }
                     }
+                }
+                for( const auto [var_idx, ptr] : pending_pointers )
+                {
+                    auto& var = node->children.at(var_idx);
+                    const auto offset = ptr->dest_ptr_offset;
+                    resource::reloc_istream_scope scope{a_data, offset};
+                    assert( (bool) scope );
+                    read_var( var, node.get(), var->sdef, a_data );
                 }
             }
             else if( a_sdef->is_var() )
