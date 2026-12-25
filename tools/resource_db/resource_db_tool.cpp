@@ -641,6 +641,52 @@ namespace operation_dump_sections_csv
     }
 }
 
+namespace operation_dump_section_datas
+{
+    int run( int a_argc, char** a_argv )
+    {
+        cxxopts::Options options( "resource_db", "Generate waves.ids" );
+        options.add_options()
+            ( "operation", "The operation to perform", cxxopts::value< std::string >() )
+            ( "f,file", "The resource db file to use", cxxopts::value< std::string >() )
+            ( "gamedir", "The game directory", cxxopts::value< std::string >() )
+            ( "o,outdir", "Directory to output to", cxxopts::value< std::string >() )
+            ( "h,help", "Print help" );
+        options.parse_positional( {"operation", "file", "gamedir", "outdir"} );
+        options.positional_help( "<file> <gamedir> <outdir>" );
+        auto result = options.parse( a_argc, a_argv );
+        if( result.contains( "help") )
+        {
+            fmt::print( "{}\n", options.help() );
+            return EXIT_FAILURE;
+        }
+        auto db = load_db( result["file"].as< std::string >() );
+        db.init_archive_from_gamedir( result["gamedir"].as< std::string >() );
+        const auto odir = result["outdir"].as< std::string >();
+
+        std::vector< cdc_lib::resource::resource* > waves;
+        for( auto& section : db.iterate_resources() )
+        {
+            if( section.first.type == cdc_lib::resource::cooked_resolve_section_type::dtp )
+            {
+                section.second.load_sync();
+                const auto data = section.second.get_raw_data().value();
+                const auto id = section.first.id;
+                std::ofstream out{fmt::format("{}/{}.dtp", odir, id)};
+                if( !out.good() )
+                {
+                    fmt::print("Failed to write {}/{}.dtp\n", odir, id);
+                }
+                else
+                {
+                    out.write( data.data(), data.size() );
+                }
+            }
+        }
+        return EXIT_SUCCESS;
+    }
+}
+
 void show_global_help()
 {
     fmt::print( "Usage: resource_db <operation>\n" );
@@ -651,6 +697,7 @@ void show_global_help()
     fmt::print( "  dump-sections-csv [section2csv]\n" );
     fmt::print( "  makedtplist\n" );
     fmt::print( "  makewaveids\n" );
+    fmt::print( "  dumpall\n" );
 }
 
 int main( int argc, char** argv )
@@ -675,6 +722,8 @@ try
         return operation_make_dtp_filelist::run( argc, argv );
     if( operation == "makewaveids" )
         return operation_make_wave_idmap::run( argc, argv );
+    if( operation == "dumpall" )
+        return operation_dump_section_datas::run( argc, argv );
 
     show_global_help();
     return EXIT_FAILURE;
