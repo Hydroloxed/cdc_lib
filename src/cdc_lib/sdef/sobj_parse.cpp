@@ -125,7 +125,7 @@ namespace cdc_lib::sdef
                         }
                     }
                 }
-                for( const auto [var_idx, ptr] : pending_pointers )
+                for( const auto& [var_idx, ptr] : pending_pointers )
                 {
                     auto& var = node->children.at(var_idx);
                     const auto offset = ptr->dest_ptr_offset;
