@@ -12,30 +12,18 @@ get_section_short_name(
     using enum cdc_lib::resource::cooked_resolve_section_type;
     switch(a_section_type)
     {
-    case unknown:
-        return "unkn";
-    case general:
-        return "gnrl";
-    case animation:
-        return "anim";
-    case texture:
-        return "tex";
-    case wave:
-        return "wave";
-    case dtp:
-        return "dtp";
-    case script:
-        return "scrt";
-    case shader:
-        return "shdr";
-    case material:
-        return "matd";
-    case object:
-        return "objt";
-    case render_resource:
-        return "rndr";
-    case collision_mesh:
-        return "cmsh";
+    case unknown:         return "unkn";
+    case general:         return "gnrl";
+    case animation:       return "anim";
+    case texture:         return "tex";
+    case wave:            return "wave";
+    case dtp:             return "dtp";
+    case script:          return "scrt";
+    case shader:          return "shdr";
+    case material:        return "matd";
+    case object:          return "objt";
+    case render_resource: return "rndr";
+    case collision_mesh:  return "cmsh";
     }
     return "unkn";
 }

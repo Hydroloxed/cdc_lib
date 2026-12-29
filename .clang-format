@@ -3,6 +3,9 @@ IndentWidth: 4
 FixNamespaceComments: true
 ShortNamespaceLines: 0
 BreakBeforeBraces: Allman
+AllowShortCaseLabelsOnASingleLine: true
+AlignConsecutiveShortCaseStatements:
+  Enabled: true
 AccessModifierOffset: -4
 DerivePointerAlignment: false
 PointerAlignment: Left

@@ -51,17 +51,14 @@ throw_on_error(int a_result, int a_expected)
                                  "Mismatch between CDRM and zlib metadata?"};
     case Z_NEED_DICT:
         throw std::invalid_argument{"Invalid CDRM: Dictionary missing"};
-    case Z_DATA_ERROR:
-        throw std::invalid_argument{"Corrupt CDRM"};
+    case Z_DATA_ERROR: throw std::invalid_argument{"Corrupt CDRM"};
     case Z_STREAM_ERROR:
         assert(false &&
                "Bug in decompress(), got Z_STREAM_ERROR. "
                "Arguments passed to inflate() or inflateInit() were bad");
         break;
-    case Z_MEM_ERROR:
-        throw std::bad_alloc{};
-    case Z_BUF_ERROR:
-        throw std::invalid_argument{"Corrupt CDRM"};
+    case Z_MEM_ERROR: throw std::bad_alloc{};
+    case Z_BUF_ERROR: throw std::invalid_argument{"Corrupt CDRM"};
     default:
         assert(false && "Bug in decompress(), got unknown ZLIB error");
         throw std::invalid_argument{"Corrupt CDRM, got unknown zlib error"};
@@ -113,8 +110,7 @@ decompress(const std::string& a_compressed, const block& a_block)
     }
     case block_type::x_compressed:
         throw std::runtime_error{"X-compressed blocks are not supported yet"};
-    default:
-        throw std::runtime_error{"Unknown block type"};
+    default: throw std::runtime_error{"Unknown block type"};
     }
 }
 

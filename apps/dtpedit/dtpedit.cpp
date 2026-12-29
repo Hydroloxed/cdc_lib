@@ -92,8 +92,7 @@ public:
             case ci_value:
                 return var_data_to_string(sobj->var_data)
                     .value_or("Error error error");
-            default:
-                return "Error error error";
+            default: return "Error error error";
             }
         }
         return {};
@@ -115,12 +114,9 @@ public:
         {
             switch(a_section)
             {
-            case ci_name:
-                return "Name";
-            case ci_value:
-                return "Value";
-            default:
-                return "Error error error";
+            case ci_name:  return "Name";
+            case ci_value: return "Value";
+            default:       return "Error error error";
             }
         }
         return {};

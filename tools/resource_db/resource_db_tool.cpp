@@ -29,10 +29,8 @@ to_string(cdc_lib::resource::cooked_resolve_section_type a_section_type)
         return "animation";
     case cdc_lib::resource::cooked_resolve_section_type::texture:
         return "texture";
-    case cdc_lib::resource::cooked_resolve_section_type::wave:
-        return "wave";
-    case cdc_lib::resource::cooked_resolve_section_type::dtp:
-        return "dtp";
+    case cdc_lib::resource::cooked_resolve_section_type::wave: return "wave";
+    case cdc_lib::resource::cooked_resolve_section_type::dtp:  return "dtp";
     case cdc_lib::resource::cooked_resolve_section_type::script:
         return "script";
     case cdc_lib::resource::cooked_resolve_section_type::shader:
@@ -275,14 +273,10 @@ perform_op(value_type a_lhs, value_type a_rhs, comparison a_comparison)
 {
     switch(a_comparison)
     {
-    case comparison::equal:
-        return a_lhs == a_rhs;
-    case comparison::not_equal:
-        return a_lhs != a_rhs;
-    case comparison::less_than:
-        return a_lhs < a_rhs;
-    case comparison::greater_than:
-        return a_lhs > a_rhs;
+    case comparison::equal:        return a_lhs == a_rhs;
+    case comparison::not_equal:    return a_lhs != a_rhs;
+    case comparison::less_than:    return a_lhs < a_rhs;
+    case comparison::greater_than: return a_lhs > a_rhs;
     }
     throw std::runtime_error{"Unknown comparison"};
 }
@@ -373,8 +367,7 @@ passes_filter(const cdc_lib::resource::resource& a_resource, filter a_filter)
         return perform_op(section_data.relocation_table_size,
                           static_cast<std::size_t>(a_filter.value),
                           a_filter.compare);
-    case filter_by::none:
-        throw std::runtime_error{"Invalid filter."};
+    case filter_by::none: throw std::runtime_error{"Invalid filter."};
     }
     throw std::runtime_error{"Invalid filter."};
 }
@@ -392,17 +385,14 @@ sort(std::vector<const cdc_lib::resource::resource*>& a_sections,
                   const auto& rhs = a_rhs->get_section_metadata();
                   switch(a_sort_by)
                   {
-                  case filter_by::id:
-                      return lhs.id < rhs.id;
+                  case filter_by::id: return lhs.id < rhs.id;
                   case filter_by::resource_type:
                       return lhs.resource_type < rhs.resource_type;
-                  case filter_by::section_type:
-                      return lhs.type < rhs.type;
+                  case filter_by::section_type: return lhs.type < rhs.type;
                   case filter_by::refs:
                       return a_lhs->get_referenced_by_objects().size() <
                              a_rhs->get_referenced_by_objects().size();
-                  case filter_by::size:
-                      return lhs.size < rhs.size;
+                  case filter_by::size: return lhs.size < rhs.size;
                   case filter_by::reloc_table_size:
                       return lhs.relocation_table_size <
                              rhs.relocation_table_size;
