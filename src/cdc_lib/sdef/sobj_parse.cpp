@@ -27,26 +27,22 @@ read_primitive(resource::reloc_istream& a_data, sdef_primitive_type a_prim_type)
 
     switch(a_prim_type)
     {
-    case none:
-        assert(false && "Compound types not supported");
-        break;
-                // TODO: Should we check/warn if we read something other
-                //       than 1 or 0? That would be a good chance to catch
-                //       possible errors in SDEF definitions...
-                // clang-format off
-                case bool8:   return bool{read< std::uint8_t >(a_data) != 0};
-                case float32: return read< float >(a_data);
-                case float64: return read< double >(a_data);
-                case uint8:   return std::uintmax_t{read< std::uint8_t >(a_data)};
-                case uint16:  return std::uintmax_t{read< std::uint16_t >(a_data)};
-                case uint32:  return std::uintmax_t{read< std::uint32_t >(a_data)};
-                case uint64:  return std::uintmax_t{read< std::uint64_t >(a_data)};
-                case int8:    return read< std::int8_t >(a_data);
-                case int16:   return read< std::int16_t >(a_data);
-                case int32:   return read< std::int32_t >(a_data);
-                case int64:   return read< std::int64_t >(a_data);
-                case string:  return read_string( a_data );
-    // clang-format on
+    case none: assert(false && "Compound types not supported"); break;
+    // TODO: Should we check/warn if we read something other
+    //       than 1 or 0? That would be a good chance to catch
+    //       possible errors in SDEF definitions...
+    case bool8:   return bool{read<std::uint8_t>(a_data) != 0};
+    case float32: return read<float>(a_data);
+    case float64: return read<double>(a_data);
+    case uint8:   return std::uintmax_t{read<std::uint8_t>(a_data)};
+    case uint16:  return std::uintmax_t{read<std::uint16_t>(a_data)};
+    case uint32:  return std::uintmax_t{read<std::uint32_t>(a_data)};
+    case uint64:  return std::uintmax_t{read<std::uint64_t>(a_data)};
+    case int8:    return read<std::int8_t>(a_data);
+    case int16:   return read<std::int16_t>(a_data);
+    case int32:   return read<std::int32_t>(a_data);
+    case int64:   return read<std::int64_t>(a_data);
+    case string:  return read_string(a_data);
     default:
         assert(false &&
                "Unsupported primitive type. Bug in sobj::read_primitive");
