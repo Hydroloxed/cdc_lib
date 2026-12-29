@@ -1,6 +1,6 @@
 #include <cdc_lib/core/core_crc32.h>
+#include <cdc_lib/file/archive_compression.h>
 #include <cdc_lib/file/archive_fs.h>
-#include <cdc_lib/file/tras/pc_w/tras_pc_w_compression.h>
 #include <cdc_lib/resource/tras/pc_w/tras_pc_w_resolve_object.h>
 #include <cstdlib>
 #include <cxxopts.hpp>
@@ -65,7 +65,7 @@ main(int argc, char** argv)
         auto compressed_interface =
             score::binary_io::create_input_interface(data);
         auto decompressed_data =
-            cdc_lib::file::tras::pc_w::decompress_cdrm(*compressed_interface);
+            cdc_lib::file::decompress_cdrm(*compressed_interface);
         section_datas.push_back(decompressed_data);
     }
     const auto out_path = result["outdir"].as<std::string>() + "\\cooked_" +

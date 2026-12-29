@@ -1,8 +1,8 @@
 #include "score/binary_io/binary_io.h"
 #include <catch2/catch_test_macros.hpp>
-#include <cdc_lib/file/tras/pc_w/tras_pc_w_compression.h>
+#include <cdc_lib/file/archive_compression.h>
 
-using namespace cdc_lib::file::tras::pc_w;
+using namespace cdc_lib::file;
 
 namespace
 {

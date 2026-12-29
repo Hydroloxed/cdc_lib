@@ -1,7 +1,7 @@
 #include "rsrc_resource_db.h"
 #include <algorithm>
 #include <cassert>
-#include <cdc_lib/file/tras/pc_w/tras_pc_w_compression.h>
+#include <cdc_lib/file/archive_compression.h>
 #include <fmt/core.h>
 #include <score/binary_io/binary_io.h>
 #include <score/binary_io/binio_strings.h>
@@ -198,8 +198,8 @@ resource::load_sync()
         db->load_offset_sync(section_metadata.extra_data.packed_offset,
                              section_metadata.extra_data.compressed_size);
     auto ii = score::binary_io::create_input_interface(data);
-    if(file::tras::pc_w::is_cdrm(*ii))
-        data = file::tras::pc_w::decompress_cdrm(*ii);
+    if(file::is_cdrm(*ii))
+        data = file::decompress_cdrm(*ii);
     raw_data = data;
 }
 

@@ -1,4 +1,4 @@
-#include <cdc_lib/file/tras/pc_w/tras_pc_w_compression.h>
+#include <cdc_lib/file/archive_compression.h>
 #include <cxxopts.hpp>
 #include <fmt/core.h>
 #include <fstream>
@@ -23,8 +23,7 @@ main(int argc, char** argv)
     }
     const auto filename = result["input"].as<std::string>();
     auto input_interface = score::binary_io::open_file(filename);
-    auto decompressed =
-        cdc_lib::file::tras::pc_w::decompress_cdrm(*input_interface);
+    auto decompressed = cdc_lib::file::decompress_cdrm(*input_interface);
     const auto output_filename = [&]
     {
         if(!result.contains("output"))

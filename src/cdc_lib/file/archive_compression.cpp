@@ -1,4 +1,4 @@
-#include "tras_pc_w_compression.h"
+#include "archive_compression.h"
 #include <cassert>
 #include <fmt/core.h>
 #include <score/binary_io/binary_io.h>
@@ -8,7 +8,7 @@
 #include <vector>
 #include <zlib.h>
 
-namespace cdc_lib::file::tras::pc_w
+namespace cdc_lib::file
 {
 namespace
 {
@@ -211,4 +211,4 @@ decompress_cdrm(score::binary_io::input_interface& a_input)
 
     return out_data;
 }
-} // namespace cdc_lib::file::tras::pc_w
+} // namespace cdc_lib::file
