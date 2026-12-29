@@ -27,7 +27,11 @@ read_primitive(resource::reloc_istream& a_data, sdef_primitive_type a_prim_type)
 
     switch(a_prim_type)
     {
-    case none: assert(false && "Compound types not supported"); break;
+    case none:
+        assert(false && "Compound types not supported by read_primitive. "
+                        "Bug in whatever code called us. They need to handle "
+                        "compound types.");
+        break;
     // TODO: Should we check/warn if we read something other
     //       than 1 or 0? That would be a good chance to catch
     //       possible errors in SDEF definitions...
