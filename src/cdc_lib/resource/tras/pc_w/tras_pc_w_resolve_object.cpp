@@ -17,14 +17,13 @@ constexpr std::uint32_t k_no_primary_section = static_cast<std::uint32_t>(-1);
 
 [[maybe_unused]] constexpr std::uint32_t k_flag_section_padding = 0x1;
 
-constexpr auto k_section_info_bit_range_has_debug_info = score::bit_range{0, 1};
-constexpr auto k_section_info_bit_range_resource_type = score::bit_range{1, 7};
-constexpr auto k_section_info_bit_range_reloc_table_size =
-    score::bit_range{8, 24};
-constexpr auto k_section_extra_info_bit_range_unique_id_id =
-    score::bit_range{0, 24};
-constexpr auto k_section_extra_info_bit_range_unique_id_type =
-    score::bit_range{24, 8};
+constexpr score::bit_range k_section_info_bit_range_has_debug_info = {0, 1};
+constexpr score::bit_range k_section_info_bit_range_resource_type = {1, 7};
+constexpr score::bit_range k_section_info_bit_range_reloc_table_size = {8, 24};
+constexpr score::bit_range k_section_extra_info_bit_range_unique_id_id = {0,
+                                                                          24};
+constexpr score::bit_range k_section_extra_info_bit_range_unique_id_type = {24,
+                                                                            8};
 
 constexpr score::simple_lookup_table<std::uint8_t, cooked_resolve_section_type,
                                      11>

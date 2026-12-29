@@ -15,8 +15,8 @@ constexpr std::uint32_t k_magic = 0x53464154u;
 constexpr std::uint32_t k_version = 0x3u;
 constexpr std::uint32_t k_config_length = 32u;
 constexpr std::uint32_t k_offset_offset_mask = 0xfffff800;
-constexpr auto k_offset_bit_range_dlc_index = score::bit_range{4, 7};
-constexpr auto k_offset_bit_range_archive_index = score::bit_range{0, 4};
+constexpr score::bit_range k_offset_bit_range_dlc_index = {4, 7};
+constexpr score::bit_range k_offset_bit_range_archive_index = {0, 4};
 
 [[nodiscard]] std::filesystem::path
 get_effective_archive_path(const archive& a_archive, std::uint32_t a_offset)
