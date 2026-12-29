@@ -14,20 +14,20 @@ class dtp_edit : public QMainWindow
     Q_OBJECT
 public:
     explicit dtp_edit(QWidget* a_parent = nullptr);
-    dtp_edit(const dtp_edit &) = delete;
-    dtp_edit(dtp_edit &&) = delete;
-    dtp_edit &operator=(const dtp_edit &) = delete;
-    dtp_edit &operator=(dtp_edit &&) = delete;
+    dtp_edit(const dtp_edit&) = delete;
+    dtp_edit(dtp_edit&&) = delete;
+    dtp_edit& operator=(const dtp_edit&) = delete;
+    dtp_edit& operator=(dtp_edit&&) = delete;
     virtual ~dtp_edit() = default;
 
-  private:
+private:
     void compile();
     void open();
 
     Ui_MainWindow* ui{};
     std::string file_name{};
-    std::optional< cdc_lib::sdef::sdef_node > compiled_sdef;
-    std::unique_ptr< cdc_lib::sdef::sobj_node > compiled_sobj;
+    std::optional<cdc_lib::sdef::sdef_node> compiled_sdef;
+    std::unique_ptr<cdc_lib::sdef::sobj_node> compiled_sobj;
     dtp_edit_tree_model* sobj_tree_model;
 };
 

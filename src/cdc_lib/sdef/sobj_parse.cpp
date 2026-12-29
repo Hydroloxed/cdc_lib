@@ -9,24 +9,27 @@
 
 namespace cdc_lib::sdef
 {
-    namespace
+namespace
+{
+std::string
+read_string(resource::reloc_istream& a_data)
+{
+    const auto scope = resource::reloc_istream_scope{a_data, "sdef.string"};
+    if(!scope)
+        return {};
+    return score::binary_io::read_c_string(a_data);
+}
+
+sobj_prim_data
+read_primitive(resource::reloc_istream& a_data, sdef_primitive_type a_prim_type)
+{
+    using enum sdef_primitive_type;
+
+    switch(a_prim_type)
     {
-        std::string read_string( resource::reloc_istream& a_data )
-        {
-            const auto scope = resource::reloc_istream_scope{a_data, "sdef.string"};
-            if( !scope )
-                return {};
-            return score::binary_io::read_c_string( a_data );
-        }
-
-        sobj_prim_data read_primitive( resource::reloc_istream& a_data,
-                                       sdef_primitive_type a_prim_type )
-        {
-            using enum sdef_primitive_type;
-
-            switch( a_prim_type )
-            {
-                case none: assert(false && "Compound types not supported"); break;
+    case none:
+        assert(false && "Compound types not supported");
+        break;
                 // TODO: Should we check/warn if we read something other
                 //       than 1 or 0? That would be a good chance to catch
                 //       possible errors in SDEF definitions...
@@ -43,108 +46,116 @@ namespace cdc_lib::sdef
                 case int32:   return read< std::int32_t >(a_data);
                 case int64:   return read< std::int64_t >(a_data);
                 case string:  return read_string( a_data );
-                // clang-format on
-                default: assert(false && "Unsupported primitive type. Bug in sobj::read_primitive"); break;
-            }
-            return {};
-        }
+    // clang-format on
+    default:
+        assert(false &&
+               "Unsupported primitive type. Bug in sobj::read_primitive");
+        break;
+    }
+    return {};
+}
 
-        std::unique_ptr<sobj_node> parse_sobj_impl( sdef_node* a_sdef,
-                                                    sobj_node* a_parent,
-                                                    resource::reloc_istream& a_data );
-        
-        void read_var( std::unique_ptr<sobj_node>& a_node,
-                       sobj_node* a_parent,
-                       sdef_node* a_sdef,
-                       resource::reloc_istream& a_data )
+std::unique_ptr<sobj_node> parse_sobj_impl(sdef_node* a_sdef,
+                                           sobj_node* a_parent,
+                                           resource::reloc_istream& a_data);
+
+void
+read_var(std::unique_ptr<sobj_node>& a_node, sobj_node* a_parent,
+         sdef_node* a_sdef, resource::reloc_istream& a_data)
+{
+    const auto& var = a_sdef->as_var();
+    if(var.type.primitive_type == sdef_primitive_type::none)
+    {
+        sdef_node* type = var.type.type;
+        assert(type);
+        if(type->is_enum())
         {
-            const auto& var = a_sdef->as_var();
-            if( var.type.primitive_type == sdef_primitive_type::none )
+            a_node->var_data.data =
+                read_primitive(a_data, type->as_enum().underlying_type);
+        }
+        else if(type->is_struct())
+        {
+            a_node = parse_sobj_impl(type, a_parent, a_data);
+            // Set the sdef pointer to the variable instead of the struct
+            a_node->sdef = a_sdef;
+        }
+        else
+        {
+            assert(false && "Only enums and structs are implemented for now");
+        }
+    }
+    else
+    {
+        a_node->var_data.data = read_primitive(a_data, var.type.primitive_type);
+    }
+}
+
+std::unique_ptr<sobj_node>
+parse_sobj_impl(sdef_node* a_sdef, sobj_node* a_parent,
+                resource::reloc_istream& a_data)
+{
+    auto node = std::make_unique<sobj_node>();
+    node->sdef = a_sdef;
+    node->parent = a_parent;
+    if(a_sdef->is_struct())
+    {
+        std::vector<std::pair<std::size_t, resource::cooked_relocation*>>
+            pending_pointers{};
+        for(const auto& child : a_sdef->children)
+        {
+            if(child->is_var())
             {
-                sdef_node* type = var.type.type;
-                assert( type );
-                if( type->is_enum() )
+                if(child->as_var().type.pointer_levels == 0)
                 {
-                    a_node->var_data.data = read_primitive( a_data, type->as_enum().underlying_type );
-                }
-                else if( type->is_struct() )
-                {
-                    a_node = parse_sobj_impl( type, a_parent, a_data);
-                    // Set the sdef pointer to the variable instead of the struct
-                    a_node->sdef = a_sdef;
+                    node->children.push_back(
+                        parse_sobj_impl(child.get(), node.get(), a_data));
                 }
                 else
                 {
-                    assert( false && "Only enums and structs are implemented for now" );
-                }
-            }
-            else
-            {
-                a_node->var_data.data = read_primitive( a_data, var.type.primitive_type );
-            }
-        }
+                    auto var = std::make_unique<sobj_node>();
+                    var->sdef = child.get();
+                    var->parent = node.get();
+                    node->children.push_back(std::move(var));
 
-        std::unique_ptr<sobj_node> parse_sobj_impl( sdef_node* a_sdef,
-                                                    sobj_node* a_parent,
-                                                    resource::reloc_istream& a_data )
-        {
-            auto node = std::make_unique< sobj_node >();
-            node->sdef = a_sdef;
-            node->parent = a_parent;
-            if( a_sdef->is_struct() )
-            {
-                std::vector< std::pair< std::size_t, resource::cooked_relocation* > > pending_pointers{};
-                for( const auto& child : a_sdef->children )
-                {
-                    if( child->is_var() )
+                    resource::cooked_relocation* reloc =
+                        a_data.try_read_relocation();
+                    assert(child->as_var().type.pointer_levels == 1 &&
+                           "Sorry, only single-level pointers are supported");
+
+                    if(reloc)
                     {
-                        if( child->as_var().type.pointer_levels == 0 )
-                        {
-                            node->children.push_back( parse_sobj_impl( child.get(), node.get(), a_data ) );
-                        }
-                        else
-                        {
-                            auto var = std::make_unique< sobj_node >();
-                            var->sdef = child.get();
-                            var->parent = node.get();
-                            node->children.push_back( std::move(var) );
-
-                            resource::cooked_relocation* reloc = a_data.try_read_relocation();
-                            assert( child->as_var().type.pointer_levels == 1 &&
-                                    "Sorry, only single-level pointers are supported" );
-
-                            if( reloc )
-                            {
-                                assert( reloc->is_internal() && "Only internal pointers are supported" );
-                                pending_pointers.emplace_back( node->children.size() - 1, reloc );
-                            }
-                            else
-                            {
-                                // Null pointer.
-                            }
-                        }
+                        assert(reloc->is_internal() &&
+                               "Only internal pointers are supported");
+                        pending_pointers.emplace_back(node->children.size() - 1,
+                                                      reloc);
+                    }
+                    else
+                    {
+                        // Null pointer.
                     }
                 }
-                for( const auto& [var_idx, ptr] : pending_pointers )
-                {
-                    auto& var = node->children.at(var_idx);
-                    const auto offset = ptr->dest_ptr_offset;
-                    resource::reloc_istream_scope scope{a_data, offset};
-                    assert( (bool) scope );
-                    read_var( var, node.get(), var->sdef, a_data );
-                }
             }
-            else if( a_sdef->is_var() )
-            {
-                read_var( node, a_parent, a_sdef, a_data );
-            }
-            return node;
+        }
+        for(const auto& [var_idx, ptr] : pending_pointers)
+        {
+            auto& var = node->children.at(var_idx);
+            const auto offset = ptr->dest_ptr_offset;
+            resource::reloc_istream_scope scope{a_data, offset};
+            assert((bool)scope);
+            read_var(var, node.get(), var->sdef, a_data);
         }
     }
-
-    std::unique_ptr<sobj_node> parse_sobj( sdef_node* a_root_struct,
-                                           resource::reloc_istream& a_data )
+    else if(a_sdef->is_var())
     {
-        return parse_sobj_impl( a_root_struct, nullptr, a_data );
+        read_var(node, a_parent, a_sdef, a_data);
     }
+    return node;
 }
+} // namespace
+
+std::unique_ptr<sobj_node>
+parse_sobj(sdef_node* a_root_struct, resource::reloc_istream& a_data)
+{
+    return parse_sobj_impl(a_root_struct, nullptr, a_data);
+}
+} // namespace cdc_lib::sdef

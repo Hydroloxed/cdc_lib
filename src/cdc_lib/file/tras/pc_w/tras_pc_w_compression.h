@@ -4,8 +4,9 @@
 
 namespace cdc_lib::file::tras::pc_w
 {
-    [[nodiscard]] bool is_cdrm( score::binary_io::input_interface& a_input );
-    [[nodiscard]] std::string decompress_cdrm( score::binary_io::input_interface& a_input );
-}
+[[nodiscard]] bool is_cdrm(score::binary_io::input_interface& a_input);
+[[nodiscard]] std::string
+decompress_cdrm(score::binary_io::input_interface& a_input);
+} // namespace cdc_lib::file::tras::pc_w
 
 #endif

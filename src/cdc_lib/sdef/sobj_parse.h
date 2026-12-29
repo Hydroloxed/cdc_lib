@@ -6,8 +6,8 @@
 
 namespace cdc_lib::sdef
 {
-    std::unique_ptr<sobj_node> parse_sobj( sdef_node* a_root_struct,
-                                           resource::reloc_istream& a_data );
-}
+std::unique_ptr<sobj_node> parse_sobj(sdef_node* a_root_struct,
+                                      resource::reloc_istream& a_data);
+} // namespace cdc_lib::sdef
 
 #endif

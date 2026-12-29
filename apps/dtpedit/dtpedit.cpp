@@ -29,10 +29,10 @@ public:
         ci_max,
     };
 
-    explicit dtp_edit_tree_model(QWidget* a_parent) :
-        QAbstractItemModel(a_parent),
-        root_node{&dummy_data}
-    {}
+    explicit dtp_edit_tree_model(QWidget* a_parent)
+        : QAbstractItemModel(a_parent), root_node{&dummy_data}
+    {
+    }
 
     void reset()
     {
@@ -60,35 +60,36 @@ public:
                 return "<Placeholder>";
             switch(a_index.column())
             {
-                case ci_name:
-                {
-                    // TODO: Factor this out into a common SDEF function...
-                    if(sobj->sdef->is_var())
-                        return QString{sobj->sdef->as_var().name.c_str()};
-                    if(sobj->sdef->is_struct())
-                        return QString{sobj->sdef->as_struct().name.c_str()};
-                    return "Error error error";
-                }
-                case ci_value:
-                {
-                    const auto& data = sobj->var_data;
-                    if(data.is_null())
-                        return "";
-                    if(data.is_bool())
-                        return data.as_bool() ? "true" : "false";
-                    if(data.is_int())
-                        return QString::number(data.as_int());
-                    if(data.is_uint())
-                        return QString::number(data.as_uint());
-                    if(data.is_float32())
-                        return QString::number(data.as_float32());
-                    if(data.is_float64())
-                        return QString::number(data.as_float64());
-                    if(data.is_string())
-                        return QString::fromStdString(data.as_string());
-                    return "Error error error";
-                }
-                default: return "Error error error";
+            case ci_name:
+            {
+                // TODO: Factor this out into a common SDEF function...
+                if(sobj->sdef->is_var())
+                    return QString{sobj->sdef->as_var().name.c_str()};
+                if(sobj->sdef->is_struct())
+                    return QString{sobj->sdef->as_struct().name.c_str()};
+                return "Error error error";
+            }
+            case ci_value:
+            {
+                const auto& data = sobj->var_data;
+                if(data.is_null())
+                    return "";
+                if(data.is_bool())
+                    return data.as_bool() ? "true" : "false";
+                if(data.is_int())
+                    return QString::number(data.as_int());
+                if(data.is_uint())
+                    return QString::number(data.as_uint());
+                if(data.is_float32())
+                    return QString::number(data.as_float32());
+                if(data.is_float64())
+                    return QString::number(data.as_float64());
+                if(data.is_string())
+                    return QString::fromStdString(data.as_string());
+                return "Error error error";
+            }
+            default:
+                return "Error error error";
             }
         }
         return {};
@@ -103,26 +104,32 @@ public:
         return {};
     }
 
-    QVariant headerData(int a_section, Qt::Orientation a_orientation, int a_role = Qt::DisplayRole) const override
+    QVariant headerData(int a_section, Qt::Orientation a_orientation,
+                        int a_role = Qt::DisplayRole) const override
     {
         if(a_role == Qt::DisplayRole && a_orientation == Qt::Horizontal)
         {
             switch(a_section)
             {
-                case ci_name: return "Name";
-                case ci_value: return "Value";
-                default: return "Error error error";
+            case ci_name:
+                return "Name";
+            case ci_value:
+                return "Value";
+            default:
+                return "Error error error";
             }
         }
         return {};
     }
 
-    QModelIndex index(int a_row, int a_column, const QModelIndex& a_parent = {}) const override
+    QModelIndex index(int a_row, int a_column,
+                      const QModelIndex& a_parent = {}) const override
     {
-        if(a_parent.isValid() && (a_row < 0 || a_row >= rowCount(a_parent)
-           || a_column < 0 || a_column >= columnCount(a_parent)))
-           return {};
-        
+        if(a_parent.isValid() &&
+           (a_row < 0 || a_row >= rowCount(a_parent) || a_column < 0 ||
+            a_column >= columnCount(a_parent)))
+            return {};
+
         if(!a_parent.isValid())
         {
             return createIndex(a_row, a_column, root_node);
@@ -139,8 +146,9 @@ public:
     {
         if(!a_index.isValid())
             return {};
-    
-        const auto* node = static_cast< const cdc_lib::sdef::sobj_node* >(a_index.constInternalPointer());
+
+        const auto* node = static_cast<const cdc_lib::sdef::sobj_node*>(
+            a_index.constInternalPointer());
         assert(node);
         if(node->parent == root_node)
         {
@@ -178,10 +186,14 @@ public:
     {
         return ci_max;
     }
+
 private:
-    [[nodiscard]] const cdc_lib::sdef::sobj_node* find_index(const QModelIndex& a_qt) const
+    [[nodiscard]] const cdc_lib::sdef::sobj_node*
+    find_index(const QModelIndex& a_qt) const
     {
-        const cdc_lib::sdef::sobj_node* node = static_cast< const cdc_lib::sdef::sobj_node* >(a_qt.constInternalPointer());
+        const cdc_lib::sdef::sobj_node* node =
+            static_cast<const cdc_lib::sdef::sobj_node*>(
+                a_qt.constInternalPointer());
         if(!node)
         {
             return root_node;
@@ -195,34 +207,31 @@ private:
     cdc_lib::sdef::sobj_node dummy_data{};
 };
 
-dtp_edit::dtp_edit(QWidget* a_parent) :
-    QMainWindow(a_parent),
-    ui{new Ui_MainWindow},
-    sobj_tree_model(new dtp_edit_tree_model{this})
+dtp_edit::dtp_edit(QWidget* a_parent)
+    : QMainWindow(a_parent), ui{new Ui_MainWindow},
+      sobj_tree_model(new dtp_edit_tree_model{this})
 {
     ui->setupUi(this);
     ui->openButton->setDefaultAction(ui->actionOpen);
     ui->compileButton->setDefaultAction(ui->actionCompile);
     ui->hasRelocTableCheckBox->setChecked(true);
 
-    connect(ui->actionCompile, &QAction::triggered, this, [this](bool)
-    {
-        compile();
-    });
+    connect(ui->actionCompile, &QAction::triggered, this,
+            [this](bool) { compile(); });
 
-    connect(ui->actionOpen, &QAction::triggered, this, [this](bool)
-    {
-        open();
-    });
+    connect(ui->actionOpen, &QAction::triggered, this,
+            [this](bool) { open(); });
 
     ui->outputTreeView->setModel(sobj_tree_model);
 }
 
-void dtp_edit::compile()
+void
+dtp_edit::compile()
 {
     if(file_name.empty())
     {
-        QMessageBox::critical(this, "Compilation failed", "Open a file before you compile");
+        QMessageBox::critical(this, "Compilation failed",
+                              "Open a file before you compile");
         return;
     }
     std::string input_sdef = ui->inputTextEdit->toPlainText().toStdString();
@@ -240,10 +249,12 @@ void dtp_edit::compile()
     }
 
     std::string root_struct_name = ui->rootStructLineEdit->text().toStdString();
-    cdc_lib::sdef::sdef_node* root_struct = compiled_sdef->find_type(root_struct_name);
+    cdc_lib::sdef::sdef_node* root_struct =
+        compiled_sdef->find_type(root_struct_name);
     const bool has_reloc_table = ui->hasRelocTableCheckBox->isChecked();
     const bool big_endian = ui->bigEndianCheckBox->isChecked();
-    const std::endian endian = big_endian ? std::endian::big : std::endian::little;
+    const std::endian endian =
+        big_endian ? std::endian::big : std::endian::little;
 
     try
     {
@@ -253,9 +264,11 @@ void dtp_edit::compile()
         std::vector<cdc_lib::resource::cooked_relocation> relocations;
         if(has_reloc_table)
         {
-            relocations = cdc_lib::resource::tras::pc_w::load_relocation_table(*input_interface);
+            relocations = cdc_lib::resource::tras::pc_w::load_relocation_table(
+                *input_interface);
         }
-        cdc_lib::resource::reloc_istream ristream{*input_interface, relocations, 4};
+        cdc_lib::resource::reloc_istream ristream{*input_interface, relocations,
+                                                  4};
         compiled_sobj = cdc_lib::sdef::parse_sobj(root_struct, ristream);
         sobj_tree_model->recreate(compiled_sobj.get());
     }
@@ -268,7 +281,8 @@ void dtp_edit::compile()
     }
 }
 
-void dtp_edit::open()
+void
+dtp_edit::open()
 {
     QString opened_file_name = QFileDialog::getOpenFileName(this, "Open file");
     file_name = opened_file_name.toStdString();
@@ -276,7 +290,8 @@ void dtp_edit::open()
     ui->outputTreeView->header()->setVisible(true);
 }
 
-int main(int argc, char** argv)
+int
+main(int argc, char** argv)
 {
     QApplication app{argc, argv};
     dtp_edit main_window{};

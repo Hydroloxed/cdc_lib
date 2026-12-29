@@ -5,7 +5,7 @@
 
 namespace cdc_lib::sdef
 {
-    sdef_node parse_sdef( const std::string& a_sdef_file_data );
-}
+sdef_node parse_sdef(const std::string& a_sdef_file_data);
+} // namespace cdc_lib::sdef
 
 #endif
