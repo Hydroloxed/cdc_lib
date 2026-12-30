@@ -2,7 +2,6 @@ cmake_minimum_required( VERSION 3.10 )
 
 project( cdc_lib )
 
-option( CDC_LIB_TARGET_TRAS "Support TRAS (2013)" ON )
 option( CDC_LIB_BUILD_TOOLS "Build Tools" ON )
 
 add_library( cdc_lib INTERFACE )
