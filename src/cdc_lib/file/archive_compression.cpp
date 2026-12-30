@@ -91,8 +91,8 @@ decompress(const std::string& a_compressed, const block& a_block)
         std::string uncompressed(a_block.uncompressed_size, '\0');
         stream.next_out = reinterpret_cast<Bytef*>(uncompressed.data());
         // NOLINTEND(cppcoreguidelines-pro-type-reinterpret-cast)
-        stream.avail_in = a_block.compressed_size;
-        stream.avail_out = a_block.uncompressed_size;
+        stream.avail_in = static_cast<uInt>(a_block.compressed_size);
+        stream.avail_out = static_cast<uInt>(a_block.uncompressed_size);
 
         result = inflate(&stream, Z_NO_FLUSH);
         throw_on_error(result, /*a_expected=*/Z_STREAM_END);
