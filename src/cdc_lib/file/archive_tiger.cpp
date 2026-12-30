@@ -19,7 +19,7 @@ constexpr score::bit_range k_offset_bit_range_dlc_index = {4, 7};
 constexpr score::bit_range k_offset_bit_range_archive_index = {0, 4};
 
 [[nodiscard]] std::filesystem::path
-get_effective_archive_path(const archive& a_archive, std::uint32_t a_offset)
+get_effective_archive_path(const archive& a_archive, std::uint64_t a_offset)
 {
     const auto archive_index =
         score::get_bits(a_offset, k_offset_bit_range_archive_index);
@@ -74,7 +74,7 @@ load_tiger_archive(score::binary_io::input_interface& a_input,
 }
 
 [[nodiscard]] bool
-can_read_offset(const archive& a_archive, std::uint32_t a_offset)
+can_read_offset(const archive& a_archive, std::uint64_t a_offset)
 {
     const auto dlc_index =
         score::get_bits(a_offset, k_offset_bit_range_dlc_index);
@@ -82,7 +82,7 @@ can_read_offset(const archive& a_archive, std::uint32_t a_offset)
 }
 
 [[nodiscard]] std::string
-read_offset(const archive& a_archive, std::uint32_t a_offset,
+read_offset(const archive& a_archive, std::uint64_t a_offset,
             std::size_t a_size)
 {
     const auto actual_archive_file =
@@ -120,15 +120,15 @@ hash_filename(const archive& a_archive, std::string_view a_filename)
 }
 
 [[nodiscard]] bool
-can_read_offset(const archive_multifs& a_multifs, std::uint32_t a_offset)
+can_read_offset(const archive_multifs& a_multifs, std::uint64_t a_offset)
 {
-    const auto dlc_index =
-        score::get_bits(a_offset, k_offset_bit_range_dlc_index);
+    const auto dlc_index = static_cast<std::uint32_t>(
+        score::get_bits(a_offset, k_offset_bit_range_dlc_index));
     return a_multifs.archives.contains(dlc_index);
 }
 
 [[nodiscard]] std::string
-read_offset(const archive_multifs& a_multifs, std::uint32_t a_offset,
+read_offset(const archive_multifs& a_multifs, std::uint64_t a_offset,
             std::size_t a_size)
 {
     if(!can_read_offset(a_multifs, a_offset))
@@ -136,8 +136,8 @@ read_offset(const archive_multifs& a_multifs, std::uint32_t a_offset,
             "Invalid offset {:#x}, no archive can read dlcindex {:#x}",
             a_offset, score::get_bits(a_offset, k_offset_bit_range_dlc_index))};
     assert(can_read_offset(a_multifs, a_offset));
-    const auto dlc_index =
-        score::get_bits(a_offset, k_offset_bit_range_dlc_index);
+    const auto dlc_index = static_cast<std::uint32_t>(
+        score::get_bits(a_offset, k_offset_bit_range_dlc_index));
     return read_offset(a_multifs.archives.at(dlc_index), a_offset, a_size);
 }
 
