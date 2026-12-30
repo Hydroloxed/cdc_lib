@@ -1,7 +1,7 @@
-#include "cdc_lib/resource/rsrc_resolve_object.h"
 #include <cdc_lib/render/render_material.h>
 #include <cdc_lib/resource/rsrc_reloc_input_stream.h>
-#include <cdc_lib/resource/tras/pc_w/tras_pc_w_relocation.h>
+#include <cdc_lib/resource/rsrc_relocation.h>
+#include <cdc_lib/resource/rsrc_resolve_object.h>
 #include <cstdio>
 #include <fmt/core.h>
 #include <score/binary_io/binary_io.h>
@@ -162,7 +162,7 @@ main(int argc, char** argv)
 
     // NOLINTNEXTLINE(cppcoreguidelines-pro-bounds-pointer-arithmetic)
     auto interface = score::binary_io::open_file(argv[1]);
-    auto relocations = c_res::tras::pc_w::load_relocation_table(*interface);
+    auto relocations = c_res::load_relocation_table(*interface);
     auto reloc_istream =
         c_res::reloc_istream{*interface, relocations, sizeof(std::uint32_t)};
     try

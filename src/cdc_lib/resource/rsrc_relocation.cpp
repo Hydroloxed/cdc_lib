@@ -1,12 +1,11 @@
-#include "tras_pc_w_relocation.h"
+#include "rsrc_relocation.h"
 #include <cassert>
 #include <cdc_lib/resource/rsrc_relocation.h>
 #include <cdc_lib/resource/rsrc_resolve_object.h>
-#include <cdc_lib/resource/tras/pc_w/tras_pc_w_resolve_object.h>
 #include <cstdint>
 #include <score/score_bit.h>
 
-namespace cdc_lib::resource::tras::pc_w
+namespace cdc_lib::resource
 {
 namespace
 {
@@ -249,4 +248,4 @@ write_relocation_table(score::binary_io::output_interface& a_output_interface,
         a_resource_data.at(ptr.src_ptr_offset + 3) = temp_data.at(3);
     }
 }
-} // namespace cdc_lib::resource::tras::pc_w
+} // namespace cdc_lib::resource

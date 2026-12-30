@@ -1,7 +1,6 @@
 #include <algorithm>
 #include <cdc_lib/resource/rsrc_relocation.h>
 #include <cdc_lib/resource/rsrc_resource.h>
-#include <cdc_lib/resource/tras/pc_w/tras_pc_w_relocation.h>
 #include <cxxopts.hpp>
 #include <fmt/core.h>
 #include <score/binary_io/binary_io.h>
@@ -40,7 +39,7 @@ main(int argc, char** argv)
     }
     const auto filename = result["file"].as<std::string>();
     auto i_interface = score::binary_io::open_file(filename);
-    auto relocations = c_res::tras::pc_w::load_relocation_table(*i_interface);
+    auto relocations = c_res::load_relocation_table(*i_interface);
     std::ranges::sort(relocations, [](const auto& a, const auto& b)
                       { return a.src_ptr_offset < b.src_ptr_offset; });
     for(const auto& relocation : relocations)

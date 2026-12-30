@@ -1,6 +1,8 @@
 #ifndef CDC_LIB_RESOURCE_RSRC_RESOLVE_OBJECT_H
 #define CDC_LIB_RESOURCE_RSRC_RESOLVE_OBJECT_H
 #include <cstdint>
+#include <optional>
+#include <score/binary_io/binary_io.h>
 #include <string>
 #include <vector>
 
@@ -68,6 +70,16 @@ struct cooked_resolve_object
 
     [[nodiscard]] bool has_path() const { return !path.empty(); }
 };
+
+std::optional<cooked_resolve_section_type>
+to_section_type(std::uint32_t a_uint);
+std::uint32_t from_section_type(cooked_resolve_section_type a_type);
+
+std::unique_ptr<cooked_resolve_object>
+load_object(score::binary_io::input_interface& a_input_interface);
+void write_object(score::binary_io::output_interface& a_output,
+                  const cooked_resolve_object& a_object,
+                  const std::vector<std::string>& a_section_datas);
 } // namespace cdc_lib::resource
 
 template <> struct std::hash<cdc_lib::resource::cooked_resource_guid>

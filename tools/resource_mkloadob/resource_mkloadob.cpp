@@ -1,8 +1,6 @@
-#include "cdc_lib/resource/rsrc_resolve_object.h"
 #include <cassert>
 #include <cdc_lib/resource/rsrc_relocation.h>
-#include <cdc_lib/resource/tras/pc_w/tras_pc_w_relocation.h>
-#include <cdc_lib/resource/tras/pc_w/tras_pc_w_resolve_object.h>
+#include <cdc_lib/resource/rsrc_resolve_object.h>
 #include <cxxopts.hpp>
 #include <fmt/core.h>
 #include <fstream>
@@ -107,7 +105,7 @@ parse_reloc(const std::string& a_line, std::size_t a_current_offset)
 
     // FIXME: Breaking change: this should probably not use target-specific
     // section types.
-    const auto type_enum = tras::pc_w::to_section_type(type_int);
+    const auto type_enum = to_section_type(type_int);
     cooked_relocation relocation = {};
     relocation.resource = {.type = type_enum.value(), .id = id_int};
     relocation.src_ptr_offset = static_cast<std::uint32_t>(a_current_offset);
@@ -340,8 +338,8 @@ write_with_relocations(loadob_file& a_file,
                                    .dest_ptr_offset = dest_offset});
         }
     }
-    cdc_lib::resource::tras::pc_w::write_relocation_table(a_output, relocations,
-                                                          a_file.binary_data);
+    cdc_lib::resource::write_relocation_table(a_output, relocations,
+                                              a_file.binary_data);
     a_output.write(std::as_bytes(
         std::span{a_file.binary_data.data(), a_file.binary_data.size()}));
 }

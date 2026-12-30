@@ -3,7 +3,6 @@
 #include <cdc_lib/file/archive_fs.h>
 #include <cdc_lib/resource/rsrc_resolve_object.h>
 #include <cdc_lib/resource/rsrc_resource_db.h>
-#include <cdc_lib/resource/tras/pc_w/tras_pc_w_resolve_object.h>
 #include <cstdlib>
 #include <cxxopts.hpp>
 #include <fmt/core.h>
@@ -145,7 +144,7 @@ create_references(const cdc_lib::file::archive& a_archive,
             auto input_interface = score::binary_io::create_input_interface(
                 data, std::endian::little);
             auto resolve_object =
-                cdc_lib::resource::tras::pc_w::load_object(*input_interface);
+                cdc_lib::resource::load_object(*input_interface);
             std::string path = a_hash_to_path.contains(record.name_hash)
                                    ? a_hash_to_path.at(record.name_hash)
                                    : fmt::format("{:08x}", record.name_hash);

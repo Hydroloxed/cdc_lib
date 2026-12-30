@@ -1,5 +1,4 @@
 #include <cdc_lib/resource/rsrc_resolve_object.h>
-#include <cdc_lib/resource/tras/pc_w/tras_pc_w_resolve_object.h>
 #include <cxxopts.hpp>
 #include <fmt/color.h>
 #include <fmt/core.h>
@@ -69,8 +68,7 @@ main(int argc, char** argv)
     }
     const auto filename = result["file"].as<std::string>();
     auto i_interface = score::binary_io::open_file(filename);
-    auto resolve_object =
-        cdc_lib::resource::tras::pc_w::load_object(*i_interface);
+    auto resolve_object = cdc_lib::resource::load_object(*i_interface);
     if(!resolve_object->includes.empty())
     {
         fmt::print("includes objects:\n");

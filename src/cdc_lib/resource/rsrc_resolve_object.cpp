@@ -1,13 +1,12 @@
-#include "tras_pc_w_resolve_object.h"
+#include "rsrc_resolve_object.h"
 #include <array>
 #include <cassert>
-#include <cdc_lib/resource/rsrc_resolve_object.h>
 #include <cstdint>
 #include <score/binary_io/binio_strings.h>
 #include <score/containers/simple_lookup_table.h>
 #include <score/score_bit.h>
 
-namespace cdc_lib::resource::tras::pc_w
+namespace cdc_lib::resource
 {
 namespace
 {
@@ -253,4 +252,4 @@ write_object(score::binary_io::output_interface& a_output,
         a_output.write(std::as_bytes(std::span{data}));
     }
 }
-} // namespace cdc_lib::resource::tras::pc_w
+} // namespace cdc_lib::resource

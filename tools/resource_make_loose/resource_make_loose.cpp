@@ -1,7 +1,7 @@
 #include <cdc_lib/core/core_crc32.h>
 #include <cdc_lib/file/archive_compression.h>
 #include <cdc_lib/file/archive_fs.h>
-#include <cdc_lib/resource/tras/pc_w/tras_pc_w_resolve_object.h>
+#include <cdc_lib/resource/rsrc_resolve_object.h>
 #include <cstdlib>
 #include <cxxopts.hpp>
 #include <fmt/base.h>
@@ -54,8 +54,7 @@ main(int argc, char** argv)
     }
     const auto record_data = cdc_lib::file::read_record(*bigfile, *record);
     auto i_interface = score::binary_io::create_input_interface(record_data);
-    const auto resolve_object =
-        cdc_lib::resource::tras::pc_w::load_object(*i_interface);
+    const auto resolve_object = cdc_lib::resource::load_object(*i_interface);
     std::vector<std::string> section_datas;
     for(const auto& section : resolve_object->sections)
     {
@@ -82,7 +81,7 @@ main(int argc, char** argv)
     out_stream.exceptions(std::ios::badbit | std::ios::eofbit |
                           std::ios::failbit);
     auto o_interface = score::binary_io::create_output_interface(out_stream);
-    cdc_lib::resource::tras::pc_w::write_object(*o_interface, *resolve_object,
-                                                section_datas);
+    cdc_lib::resource::write_object(*o_interface, *resolve_object,
+                                    section_datas);
     return EXIT_SUCCESS;
 }

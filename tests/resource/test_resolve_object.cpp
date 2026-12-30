@@ -1,6 +1,6 @@
 #include <catch2/catch_test_macros.hpp>
 #include <cdc_lib/resource/rsrc_reloc_input_stream.h>
-#include <cdc_lib/resource/tras/pc_w/tras_pc_w_resolve_object.h>
+#include <cdc_lib/resource/rsrc_resolve_object.h>
 #include <score/binary_io/binary_io.h>
 
 namespace
@@ -10,7 +10,7 @@ load_ro(const char* a_data, std::size_t a_size)
 {
     std::string_view data_str{a_data, a_size};
     auto ii = score::binary_io::create_input_interface(data_str);
-    return cdc_lib::resource::tras::pc_w::load_object(*ii);
+    return cdc_lib::resource::load_object(*ii);
 }
 } // namespace
 

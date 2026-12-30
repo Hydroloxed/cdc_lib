@@ -1,4 +1,4 @@
-#include <cdc_lib/resource/tras/pc_w/tras_pc_w_relocation.h>
+#include <cdc_lib/resource/rsrc_relocation.h>
 #include <cxxopts.hpp>
 #include <filesystem>
 #include <fmt/core.h>
@@ -90,8 +90,7 @@ main(int argc, char** argv)
     const auto num_types_to_show = result["types-to-show"].as<std::size_t>();
     const auto filename = result["file"].as<std::string>();
     auto i_interface = score::binary_io::open_file(filename);
-    auto relocations =
-        cdc_lib::resource::tras::pc_w::load_relocation_table(*i_interface);
+    auto relocations = cdc_lib::resource::load_relocation_table(*i_interface);
     const auto file_size = std::filesystem::file_size(filename);
     const auto data_start = i_interface->tell();
     fmt::print("relocations size: {:4x}\n", data_start);

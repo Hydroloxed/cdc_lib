@@ -10,7 +10,6 @@
 #include <bit>
 #include <cdc_lib/resource/rsrc_reloc_input_stream.h>
 #include <cdc_lib/resource/rsrc_relocation.h>
-#include <cdc_lib/resource/tras/pc_w/tras_pc_w_relocation.h>
 #include <cdc_lib/sdef/sdef_node.h>
 #include <cdc_lib/sdef/sdef_parse.h>
 #include <cdc_lib/sdef/sobj_node.h>
@@ -267,8 +266,7 @@ dtp_edit::compile()
         std::vector<resource::cooked_relocation> relocations;
         if(has_reloc_table)
         {
-            relocations =
-                resource::tras::pc_w::load_relocation_table(*input_interface);
+            relocations = resource::load_relocation_table(*input_interface);
         }
         resource::reloc_istream ristream{*input_interface, relocations, 4};
         compiled_sobj = sdef::parse_sobj(root_struct, ristream);
