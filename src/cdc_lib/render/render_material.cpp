@@ -1,10 +1,10 @@
-#include "tras_pc_w_material.h"
+#include "render_material.h"
 #include "score/score_bit.h"
 #include <cassert>
 #include <cstdint>
 #include <score/containers/simple_lookup_table.h>
 
-namespace cdc_lib::render::tras::pc_w
+namespace cdc_lib::render
 {
 namespace
 {
@@ -331,4 +331,4 @@ load_material(resource::reloc_istream& a_istream)
     }
     return ret;
 }
-} // namespace cdc_lib::render::tras::pc_w
+} // namespace cdc_lib::render

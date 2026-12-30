@@ -1,11 +1,11 @@
-#ifndef CDC_LIB_RENDER_TRAS_PC_W_TRAS_PC_W_SHADER_H
-#define CDC_LIB_RENDER_TRAS_PC_W_TRAS_PC_W_SHADER_H
+#ifndef CDC_LIB_RENDER_RENDER_SHADER_H
+#define CDC_LIB_RENDER_RENDER_SHADER_H
 #include <cstdint>
 #include <memory>
 #include <score/binary_io/binary_io.h>
 #include <vector>
 
-namespace cdc_lib::render::tras::pc_w
+namespace cdc_lib::render
 {
 enum class shader_type : std::uint32_t
 {
@@ -40,6 +40,6 @@ struct shader_table
 
 std::unique_ptr<shader_table>
 load_shader_table(score::binary_io::input_interface& input);
-} // namespace cdc_lib::render::tras::pc_w
+} // namespace cdc_lib::render
 
 #endif

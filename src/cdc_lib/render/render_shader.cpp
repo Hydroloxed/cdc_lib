@@ -1,8 +1,8 @@
-#include "tras_pc_w_shader.h"
+#include "render_shader.h"
 #include <algorithm>
 #include <map>
 
-namespace cdc_lib::render::tras::pc_w
+namespace cdc_lib::render
 {
 std::unique_ptr<shader_table>
 load_shader_table(score::binary_io::input_interface& a_input)
@@ -51,4 +51,4 @@ load_shader_table(score::binary_io::input_interface& a_input)
     }
     return table;
 }
-} // namespace cdc_lib::render::tras::pc_w
+} // namespace cdc_lib::render

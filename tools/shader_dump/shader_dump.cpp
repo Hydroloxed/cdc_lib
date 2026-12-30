@@ -1,4 +1,4 @@
-#include <cdc_lib/render/tras/pc_w/tras_pc_w_shader.h>
+#include <cdc_lib/render/render_shader.h>
 #include <cstdlib>
 #include <cxxopts.hpp>
 #include <fmt/core.h>
@@ -23,8 +23,7 @@ main(int argc, char** argv)
     }
     const auto filename = result["file"].as<std::string>();
     auto i_interface = score::binary_io::open_file(filename);
-    auto shader_table =
-        cdc_lib::render::tras::pc_w::load_shader_table(*i_interface);
+    auto shader_table = cdc_lib::render::load_shader_table(*i_interface);
     for(auto i = 0; const auto& shader : shader_table->shaders)
     {
         if(!shader.get())

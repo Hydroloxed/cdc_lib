@@ -1,4 +1,4 @@
-#include <cdc_lib/render/tras/pc_w/tras_pc_w_material.h>
+#include <cdc_lib/render/render_material.h>
 #include <cdc_lib/resource/rsrc_reloc_input_stream.h>
 #include <cdc_lib/resource/tras/pc_w/tras_pc_w_relocation.h>
 #include <cdc_lib/resource/tras/pc_w/tras_pc_w_resource.h>
@@ -46,8 +46,7 @@ dump_resource_ref(const char* a_label, const c_res::resource_ref& a_ref,
 void
 dump_constant_list(
     const char* a_label,
-    const cdc_lib::render::tras::pc_w::material_data::constant_list&
-        a_constant_list,
+    const cdc_lib::render::material_data::constant_list& a_constant_list,
     std::size_t a_indent_level)
 {
     if(a_constant_list.constants.empty())
@@ -81,7 +80,7 @@ dump_constant_list(
 void
 dump_texture_list(
     const char* a_label,
-    const cdc_lib::render::tras::pc_w::material_data::texture_list& a_tex_list,
+    const cdc_lib::render::material_data::texture_list& a_tex_list,
     std::size_t a_indent_level)
 {
     if(a_tex_list.textures.empty())
@@ -100,8 +99,8 @@ dump_texture_list(
         fmt::print(
             "{}texture {} cat '{}' type '{}' class '{}' slot '{}'",
             indent(a_indent_level + 1), i, entry.category,
-            cdc_lib::render::tras::pc_w::material_data::texture_type_debugstr
-                .lookup_or(entry.type, "INVALID"),
+            cdc_lib::render::material_data::texture_type_debugstr.lookup_or(
+                entry.type, "INVALID"),
             cdc_lib::render::texture_class_debugstr.lookup_or(entry.class_,
                                                               "INVALID"),
             entry.texture_slot);
@@ -110,9 +109,9 @@ dump_texture_list(
 }
 
 void
-dump_material(c_ren::tras::pc_w::material_data& a_material)
+dump_material(c_ren::material_data& a_material)
 {
-    using md = c_ren::tras::pc_w::material_data;
+    using md = c_ren::material_data;
     fmt::print("material dump:\n");
     fmt::print("version {:#x} id {} cwm {:#x} bm ??? bf {}\n",
                a_material.version, a_material.id, a_material.color_write_mask,
@@ -170,7 +169,7 @@ main(int argc, char** argv)
         c_res::reloc_istream{*interface, relocations, sizeof(std::uint32_t)};
     try
     {
-        auto material = c_ren::tras::pc_w::load_material(reloc_istream);
+        auto material = c_ren::load_material(reloc_istream);
         dump_material(*material);
     }
     catch(const std::exception& ex)

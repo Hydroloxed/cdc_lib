@@ -1,5 +1,5 @@
-#ifndef CDC_LIB_RENDER_PC_W_TRAS_PC_W_TRAS_MATERIAL_H
-#define CDC_LIB_RENDER_PC_W_TRAS_PC_W_TRAS_MATERIAL_H
+#ifndef CDC_LIB_RENDER_RENDER_MATERIAL_H
+#define CDC_LIB_RENDER_RENDER_MATERIAL_H
 #include <array>
 #include <cdc_lib/render/render_common.h>
 #include <cdc_lib/resource/rsrc_reloc_input_stream.h>
@@ -11,7 +11,7 @@
 #include <string>
 #include <vector>
 
-namespace cdc_lib::render::tras::pc_w
+namespace cdc_lib::render
 {
 struct material_data
 {
@@ -223,6 +223,6 @@ struct material_data
 
 [[nodiscard]] std::unique_ptr<material_data>
 load_material(resource::reloc_istream& istream);
-} // namespace cdc_lib::render::tras::pc_w
+} // namespace cdc_lib::render
 
 #endif
