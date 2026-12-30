@@ -2,6 +2,7 @@
 #include <array>
 #include <cassert>
 #include <cstdint>
+#include <score/binary_io/binary_io.h>
 #include <score/binary_io/binio_strings.h>
 #include <score/containers/simple_lookup_table.h>
 #include <score/score_bit.h>
@@ -58,6 +59,53 @@ read_string_list(score::binary_io::input_interface& a_input_interface,
         strings.emplace_back(read_c_string(a_input_interface));
     return strings;
 }
+
+void
+read_section_info(cooked_resolve_section& a_section,
+                  score::binary_io::input_interface& a_ii)
+{
+    a_section.size = read<std::uint32_t>(a_ii);
+    read(a_ii, a_section.type);
+
+    // we aren't really interested in these flags
+    // (SectionInfo::skip, SectionInfo::tigerPatch)
+    [[maybe_unused]] const auto misc_flags = read<std::uint8_t>(a_ii);
+
+    a_section.version_id = read<std::uint16_t>(a_ii);
+    const auto packed = read<std::uint32_t>(a_ii);
+    a_section.has_debug_info =
+        score::get_bits(packed, k_section_info_bit_range_has_debug_info) != 0u;
+    a_section.resource_type = static_cast<std::uint8_t>(
+        score::get_bits(packed, k_section_info_bit_range_resource_type));
+    a_section.relocation_table_size =
+        score::get_bits(packed, k_section_info_bit_range_reloc_table_size);
+    a_section.id = read<std::uint32_t>(a_ii);
+    a_section.spec_mask = read<std::uint32_t>(a_ii);
+}
+
+void
+read_section_extra_info(cooked_resolve_section& a_section,
+                        score::binary_io::input_interface& a_ii)
+{
+    const auto unique_id = read<std::uint32_t>(a_ii);
+    const auto unique_id_id =
+        score::get_bits(unique_id, k_section_extra_info_bit_range_unique_id_id);
+    [[maybe_unused]] const auto unique_id_type =
+        static_cast<std::uint8_t>(score::get_bits(
+            unique_id, k_section_extra_info_bit_range_unique_id_type));
+    if(a_section.id == 0)
+    {
+        a_section.id = unique_id_id;
+    }
+    else
+    {
+        assert(a_section.id == unique_id_id);
+        assert(a_section.type == k_section_type_lookup.lookup(unique_id_type));
+    }
+    a_section.extra_data.packed_offset = read<std::uint32_t>(a_ii);
+    a_section.extra_data.compressed_size = read<std::uint32_t>(a_ii);
+    a_section.extra_data.decompressed_offset = read<std::uint32_t>(a_ii);
+}
 } // namespace
 
 std::optional<cooked_resolve_section_type>
@@ -78,62 +126,41 @@ from_section_type(cooked_resolve_section_type a_type)
 }
 
 std::unique_ptr<cooked_resolve_object>
-load_object(score::binary_io::input_interface& a_input_interface)
+load_object(score::binary_io::input_interface& a_input)
 {
     auto object = std::make_unique<cooked_resolve_object>();
 
-    [[maybe_unused]] const auto version =
-        read<std::uint32_t>(a_input_interface);
+    [[maybe_unused]] const auto version = read<std::uint32_t>(a_input);
     assert(version == k_version); // TODO: throw exception
-    const auto include_length = read<std::uint32_t>(a_input_interface);
-    const auto depends_length = read<std::uint32_t>(a_input_interface);
-    [[maybe_unused]] const auto padding_length =
-        read<std::uint32_t>(a_input_interface);
+    const auto include_length = read<std::uint32_t>(a_input);
+    const auto depends_length = read<std::uint32_t>(a_input);
+    [[maybe_unused]] const auto padding_length = read<std::uint32_t>(a_input);
     assert(padding_length == 0); // not yet supported
-    [[maybe_unused]] const auto projected_size =
-        read<std::uint32_t>(a_input_interface);
+    [[maybe_unused]] const auto projected_size = read<std::uint32_t>(a_input);
     // assert( projected_size == 0 ); - TODO(logging): this can actually happen
     // we should probably encourage the user to report this somewhere!
-    [[maybe_unused]] const auto flags = read<std::uint32_t>(a_input_interface);
+    [[maybe_unused]] const auto flags = read<std::uint32_t>(a_input);
     assert(flags == 0 && "Retail data should not have any flags set");
-    const auto section_count = read<std::uint32_t>(a_input_interface);
+    const auto section_count = read<std::uint32_t>(a_input);
     assert(section_count < (1u << 16u) &&
            "Too many sections in this DRM (>UINT16_MAX)"); // maximum number of
                                                            // sections supported
                                                            // by the game
-    const auto primary_section = read<std::uint32_t>(a_input_interface);
+    const auto primary_section = read<std::uint32_t>(a_input);
     assert(primary_section < section_count ||
            primary_section == k_no_primary_section);
 
     for(std::uint32_t i = 0; i < section_count; i++)
     {
         auto& section = object->sections.emplace_back();
-        section.size = read<std::uint32_t>(a_input_interface);
-        read(a_input_interface, section.type);
-
-        // we aren't really interested in these flags
-        // (SectionInfo::skip, SectionInfo::tigerPatch)
-        [[maybe_unused]] const auto misc_flags =
-            read<std::uint8_t>(a_input_interface);
-
-        section.version_id = read<std::uint16_t>(a_input_interface);
-        const auto packed = read<std::uint32_t>(a_input_interface);
-        section.has_debug_info =
-            score::get_bits(packed, k_section_info_bit_range_has_debug_info) !=
-            0u;
-        section.resource_type = static_cast<std::uint8_t>(
-            score::get_bits(packed, k_section_info_bit_range_resource_type));
-        section.relocation_table_size =
-            score::get_bits(packed, k_section_info_bit_range_reloc_table_size);
-        section.id = read<std::uint32_t>(a_input_interface);
-        section.spec_mask = read<std::uint32_t>(a_input_interface);
+        read_section_info(section, a_input);
     }
 
     object->primary_section = primary_section == k_no_primary_section
                                   ? nullptr
                                   : &object->sections.at(primary_section);
     const auto strings =
-        read_string_list(a_input_interface, include_length + depends_length);
+        read_string_list(a_input, include_length + depends_length);
     for(std::size_t pos = 0; const auto& string : strings)
     {
         if(pos < include_length)
@@ -145,26 +172,7 @@ load_object(score::binary_io::input_interface& a_input_interface)
 
     for(auto& section : object->sections)
     {
-        const auto unique_id = read<std::uint32_t>(a_input_interface);
-        const auto unique_id_id = score::get_bits(
-            unique_id, k_section_extra_info_bit_range_unique_id_id);
-        [[maybe_unused]] const auto unique_id_type =
-            static_cast<std::uint8_t>(score::get_bits(
-                unique_id, k_section_extra_info_bit_range_unique_id_type));
-        if(section.id == 0)
-            section.id = unique_id_id;
-        else
-        {
-            assert(section.id == unique_id_id);
-            assert(section.type ==
-                   k_section_type_lookup.lookup(unique_id_type));
-        }
-        section.extra_data.packed_offset =
-            read<std::uint32_t>(a_input_interface);
-        section.extra_data.compressed_size =
-            read<std::uint32_t>(a_input_interface);
-        section.extra_data.decompressed_offset =
-            read<std::uint32_t>(a_input_interface);
+        read_section_extra_info(section, a_input);
     }
 
     return object;
