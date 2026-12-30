@@ -1,10 +1,6 @@
 add_library( cdc_lib_resource )
 
-if( CMAKE_CXX_COMPILER_ID MATCHES "Clang" )
-    target_compile_options( cdc_lib_resource PRIVATE -Wall -Werror -pedantic-errors -Wextra )
-elseif( CMAKE_CXX_COMPILER_ID MATCHES "GNU" )
-    target_compile_options( cdc_lib_resource PRIVATE -Wall -Werror -pedantic-errors -Wextra )
-endif()
+score_enable_strict_warnings( cdc_lib_resource )
 
 target_sources( cdc_lib_resource PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/rsrc_reloc_input_stream.cpp
