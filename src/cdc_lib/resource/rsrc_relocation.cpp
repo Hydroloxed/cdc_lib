@@ -195,11 +195,14 @@ write_relocation_table(score::binary_io::output_interface& a_output_interface,
         else
             assert(false && "Unsupported relocation");
     }
-    write<std::uint32_t>(a_output_interface, intern_ptrs.size());
-    write<std::uint32_t>(a_output_interface, extern_ptrs.size());
+    write<std::uint32_t>(a_output_interface,
+                         static_cast<std::uint32_t>(intern_ptrs.size()));
+    write<std::uint32_t>(a_output_interface,
+                         static_cast<std::uint32_t>(extern_ptrs.size()));
     write<std::uint32_t>(a_output_interface, 0ul);
     write<std::uint32_t>(a_output_interface, 0ul);
-    write<std::uint32_t>(a_output_interface, resource_ptrs.size());
+    write<std::uint32_t>(a_output_interface,
+                         static_cast<std::uint32_t>(resource_ptrs.size()));
     for(const auto& ptr : intern_ptrs)
     {
         write<std::uint32_t>(a_output_interface, ptr.src_ptr_offset);

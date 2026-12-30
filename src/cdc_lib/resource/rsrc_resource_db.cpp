@@ -89,8 +89,8 @@ read_resource(score::binary_io::input_interface& a_input,
     cooked_resolve_section section_metadata{};
     {
         const auto packed = read<std::uint32_t>(a_input);
-        section_metadata.resource_type =
-            score::get_bits(packed, k_resource_type_range);
+        section_metadata.resource_type = static_cast<std::uint8_t>(
+            score::get_bits(packed, k_resource_type_range));
         section_metadata.relocation_table_size =
             score::get_bits(packed, k_reloc_table_size_range);
     }

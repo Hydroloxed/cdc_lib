@@ -5,6 +5,7 @@
 #include <score/binary_io/binio_strings.h>
 #include <score/containers/simple_lookup_table.h>
 #include <score/score_bit.h>
+#include <utility>
 
 namespace cdc_lib::resource
 {
@@ -62,9 +63,12 @@ read_string_list(score::binary_io::input_interface& a_input_interface,
 std::optional<cooked_resolve_section_type>
 to_section_type(std::uint32_t a_uint)
 {
-    if(!k_section_type_lookup.contains(a_uint))
+    if(!std::in_range<std::uint8_t>(a_uint))
         return std::nullopt;
-    return k_section_type_lookup.lookup(a_uint);
+    const auto ui = static_cast<std::uint8_t>(a_uint);
+    if(!k_section_type_lookup.contains(ui))
+        return std::nullopt;
+    return k_section_type_lookup.lookup(ui);
 }
 
 std::uint32_t
@@ -117,8 +121,8 @@ load_object(score::binary_io::input_interface& a_input_interface)
         section.has_debug_info =
             score::get_bits(packed, k_section_info_bit_range_has_debug_info) !=
             0u;
-        section.resource_type =
-            score::get_bits(packed, k_section_info_bit_range_resource_type);
+        section.resource_type = static_cast<std::uint8_t>(
+            score::get_bits(packed, k_section_info_bit_range_resource_type));
         section.relocation_table_size =
             score::get_bits(packed, k_section_info_bit_range_reloc_table_size);
         section.id = read<std::uint32_t>(a_input_interface);
@@ -144,8 +148,9 @@ load_object(score::binary_io::input_interface& a_input_interface)
         const auto unique_id = read<std::uint32_t>(a_input_interface);
         const auto unique_id_id = score::get_bits(
             unique_id, k_section_extra_info_bit_range_unique_id_id);
-        [[maybe_unused]] const auto unique_id_type = score::get_bits(
-            unique_id, k_section_extra_info_bit_range_unique_id_type);
+        [[maybe_unused]] const auto unique_id_type =
+            static_cast<std::uint8_t>(score::get_bits(
+                unique_id, k_section_extra_info_bit_range_unique_id_type));
         if(section.id == 0)
             section.id = unique_id_id;
         else
@@ -172,9 +177,9 @@ write_object(score::binary_io::output_interface& a_output,
 {
     const auto total_strvec_size = [](const std::vector<std::string>& a_vec)
     {
-        std::size_t size = 0;
+        std::uint32_t size = 0;
         for(const auto& str : a_vec)
-            size += str.size() + 1; // nullterm
+            size += static_cast<std::uint32_t>(str.size()) + 1u; // nullterm
         return size;
     };
 
@@ -185,7 +190,8 @@ write_object(score::binary_io::output_interface& a_output,
     write<std::uint32_t>(a_output, 0u); // padding
     write<std::uint32_t>(a_output, 0u); // projected size
     write<std::uint32_t>(a_output, 0u); // flags
-    write<std::uint32_t>(a_output, a_object.sections.size());
+    write<std::uint32_t>(a_output,
+                         static_cast<std::uint32_t>(a_object.sections.size()));
     if(a_object.primary_section)
         write(a_output, static_cast<std::uint32_t>(a_object.primary_section -
                                                    a_object.sections.data()));
@@ -193,7 +199,8 @@ write_object(score::binary_io::output_interface& a_output,
         write(a_output, static_cast<std::uint32_t>(k_no_primary_section));
     for(const auto& section : a_object.sections)
     {
-        write<std::uint32_t>(a_output, section.size);
+        write<std::uint32_t>(a_output,
+                             static_cast<std::uint32_t>(section.size));
         write<std::uint8_t>(a_output,
                             k_section_type_lookup.lookup_key(section.type));
         write<std::uint8_t>(a_output, 0u); // misc flags
@@ -215,20 +222,20 @@ write_object(score::binary_io::output_interface& a_output,
     for(const auto& str : a_object.includes)
     {
         for(const auto& ch : str)
-            write<std::uint8_t>(a_output, ch);
+            write(a_output, ch);
         write<std::uint8_t>(a_output, 0u);
     }
     for(const auto& str : a_object.objects_that_depend_on)
     {
         for(const auto& ch : str)
-            write<std::uint8_t>(a_output, ch);
+            write(a_output, ch);
         write<std::uint8_t>(a_output, 0u);
     }
-    int i = 0;
+    std::size_t i = 0;
     for(const auto& data : a_section_datas)
     {
         i = i + 1;
-        const auto& section = a_object.sections.at(i - 1);
+        const auto& section = a_object.sections.at(i - 1u);
         const auto interface = score::binary_io::create_input_interface(data);
         if(section.relocation_table_size)
         {
@@ -243,7 +250,7 @@ write_object(score::binary_io::output_interface& a_output,
                 std::printf(
                     "reloc table size mismatch: %x data vs %zx SectionInfo\n",
                     rsize, section.relocation_table_size);
-                std::printf("in section %d (%d type %d)\n", i - 1, section.id,
+                std::printf("in section %zu (%u type %d)\n", i - 1, section.id,
                             (int)section.type);
             }
         }
