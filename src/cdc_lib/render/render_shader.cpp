@@ -10,7 +10,7 @@ load_shader_table(score::binary_io::input_interface& a_input)
     auto table = std::make_unique<shader_table>();
     table->type = static_cast<shader_type>(read<std::uint32_t>(a_input));
 
-    std::uint32_t base_offset = a_input.tell();
+    const auto base_offset = a_input.tell();
 
     const auto offset_table_size = read<std::uint32_t>(a_input);
     [[maybe_unused]] const auto total_data_size = read<std::uint32_t>(a_input);
