@@ -1,7 +1,8 @@
 #include "tras_pc_w_relocation.h"
-#include "tras_pc_w_resource.h"
 #include <cassert>
 #include <cdc_lib/resource/rsrc_relocation.h>
+#include <cdc_lib/resource/rsrc_resolve_object.h>
+#include <cdc_lib/resource/tras/pc_w/tras_pc_w_resolve_object.h>
 #include <cstdint>
 #include <score/score_bit.h>
 
@@ -78,15 +79,14 @@ load_relocation_table(score::binary_io::input_interface& a_input_interface)
         //       ResolveTypeAndId.
         const auto resource_id =
             score::get_bits(packed_resource_guid, k_resource_guid_id_range);
-        const auto resource_type =
-            score::get_bits(packed_resource_guid, k_resource_guid_type_range);
+        const auto resource_type = to_section_type(
+            score::get_bits(packed_resource_guid, k_resource_guid_type_range));
         return cooked_relocation{
             .src_ptr_offset = static_cast<unsigned>(pointer_offset),
             .dest_ptr_offset = static_cast<unsigned>(
                 score::get_bits(packed, k_extern_ptr_referenced_offset_range)),
-            .resource = resource_ref{resource_ref_id{
-                resource_id, static_cast<std::uint8_t>(resource_type)}
-                                         .pack()},
+            .resource = cooked_resource_guid{.type = resource_type.value(),
+                                             .id = resource_id},
             .type = cooked_relocation_type::external};
     };
     const auto read_resource_id_16 = [&a_input_interface, data_offset]()
@@ -97,7 +97,7 @@ load_relocation_table(score::binary_io::input_interface& a_input_interface)
         constexpr score::bit_range k_resource_id_high_range = {16u, 16u};
         const auto packed = read<std::uint32_t>(a_input_interface);
         const auto resource_type =
-            score::get_bits(packed, k_resource_type_range);
+            to_section_type(score::get_bits(packed, k_resource_type_range));
         const auto resource_id_high =
             score::get_bits(packed, k_resource_id_high_range);
         const auto resource_id_low_offset =
@@ -122,9 +122,8 @@ load_relocation_table(score::binary_io::input_interface& a_input_interface)
         return cooked_relocation{
             .src_ptr_offset = static_cast<unsigned>(resource_id_low_offset),
             .dest_ptr_offset = static_cast<unsigned>(resource_id_high),
-            .resource = resource_ref{resource_ref_id{
-                resource_id, static_cast<std::uint8_t>(resource_type)}
-                                         .pack()},
+            .resource = cooked_resource_guid{.type = resource_type.value(),
+                                             .id = resource_id},
             .type = cooked_relocation_type::resource_id16};
     };
     const auto read_resource_pointer =
@@ -142,8 +141,8 @@ load_relocation_table(score::binary_io::input_interface& a_input_interface)
         const auto packed = read<std::uint32_t>(a_input_interface);
         const auto resource_id_offset =
             score::get_bits(packed, k_resource_pointer_offset_range) * 4u;
-        const auto resource_type =
-            score::get_bits(packed, k_resource_pointer_type_range);
+        const auto resource_type = to_section_type(
+            score::get_bits(packed, k_resource_pointer_type_range));
         const auto resource_id =
             [&a_input_interface, data_offset, resource_id_offset]()
         {
@@ -156,9 +155,8 @@ load_relocation_table(score::binary_io::input_interface& a_input_interface)
         return cooked_relocation{
             .src_ptr_offset = resource_id_offset,
             .dest_ptr_offset = 0,
-            .resource = resource_ref{resource_ref_id{
-                resource_id, static_cast<std::uint8_t>(resource_type)}
-                                         .pack()},
+            .resource = cooked_resource_guid{.type = resource_type.value(),
+                                             .id = resource_id},
             .type = a_is_resource_id
                         ? cooked_relocation_type::resource_id
                         : cooked_relocation_type::resource_pointer};
@@ -217,11 +215,11 @@ write_relocation_table(score::binary_io::output_interface& a_output_interface,
             packed, k_extern_ptr_referenced_offset_range, ptr.dest_ptr_offset);
         write<std::uint64_t>(a_output_interface, packed);
         std::uint32_t guid = 0;
-        const resource_ref_id id{ptr.resource->get_user_id()};
         guid = score::set_bits<std::uint32_t>(guid, k_resource_guid_id_range,
-                                              id.resource_id);
+                                              ptr.resource->id);
+        const auto type = from_section_type(ptr.resource->type);
         guid = score::set_bits<std::uint32_t>(guid, k_resource_guid_type_range,
-                                              id.section_type);
+                                              type);
         std::string temp_data{};
         auto temp_oo = score::binary_io::create_output_interface(
             temp_data, a_output_interface.endian());
@@ -233,18 +231,18 @@ write_relocation_table(score::binary_io::output_interface& a_output_interface,
     }
     for(const auto& ptr : resource_ptrs)
     {
-        const resource_ref_id id{ptr.resource->get_user_id()};
+        const auto type = from_section_type(ptr.resource->type);
         std::uint32_t packed = 0;
         packed = score::set_bits<std::uint32_t>(
             packed, k_resource_pointer_offset_range, ptr.src_ptr_offset / 4);
         packed = score::set_bits<std::uint32_t>(
-            packed, k_resource_pointer_type_range, id.section_type);
+            packed, k_resource_pointer_type_range, type);
         write<std::uint32_t>(a_output_interface, packed);
 
         std::string temp_data{};
         auto temp_oo = score::binary_io::create_output_interface(
             temp_data, a_output_interface.endian());
-        write<std::uint32_t>(*temp_oo, id.resource_id);
+        write<std::uint32_t>(*temp_oo, ptr.resource->id);
         a_resource_data.at(ptr.src_ptr_offset) = temp_data.at(0);
         a_resource_data.at(ptr.src_ptr_offset + 1) = temp_data.at(1);
         a_resource_data.at(ptr.src_ptr_offset + 2) = temp_data.at(2);

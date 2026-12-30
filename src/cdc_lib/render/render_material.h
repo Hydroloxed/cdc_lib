@@ -1,5 +1,6 @@
 #ifndef CDC_LIB_RENDER_RENDER_MATERIAL_H
 #define CDC_LIB_RENDER_RENDER_MATERIAL_H
+#include "cdc_lib/resource/rsrc_resolve_object.h"
 #include <array>
 #include <cdc_lib/render/render_common.h>
 #include <cdc_lib/resource/rsrc_reloc_input_stream.h>
@@ -111,7 +112,7 @@ struct material_data
 
     struct texture_entry
     {
-        resource::resource_ref texture{};
+        resource::cooked_resource_guid texture{};
         float mip_map_lod_bias{};
         std::uint32_t category{0};
         texture_type type{};
@@ -139,8 +140,8 @@ struct material_data
 
     struct hull_domain_data
     {
-        resource::resource_ref hull_shader{};
-        resource::resource_ref domain_shader{};
+        resource::cooked_resource_guid hull_shader{};
+        resource::cooked_resource_guid domain_shader{};
         texture_list hull_textures{};
         constant_list hull_constants{};
         texture_list domain_textures{};
@@ -175,8 +176,8 @@ struct material_data
             std::pair{k_pass_debug, "debug"}};
     struct pass_data
     {
-        resource::resource_ref pixel_shader;
-        resource::resource_ref vertex_shader;
+        resource::cooked_resource_guid pixel_shader;
+        resource::cooked_resource_guid vertex_shader;
         node_flags flags;
         texture_list pixel_textures;
         constant_list pixel_constants;

@@ -1,7 +1,7 @@
+#include "cdc_lib/resource/rsrc_resolve_object.h"
 #include <cdc_lib/render/render_material.h>
 #include <cdc_lib/resource/rsrc_reloc_input_stream.h>
 #include <cdc_lib/resource/tras/pc_w/tras_pc_w_relocation.h>
-#include <cdc_lib/resource/tras/pc_w/tras_pc_w_resource.h>
 #include <cstdio>
 #include <fmt/core.h>
 #include <score/binary_io/binary_io.h>
@@ -28,16 +28,14 @@ dump_subsections(std::span<c_res::reloc_stream_subsection_info> a_subsections,
 }
 
 void
-dump_resource_ref(const char* a_label, const c_res::resource_ref& a_ref,
+dump_resource_ref(const char* a_label, const c_res::cooked_resource_guid& a_res,
                   std::size_t a_indent_level)
 {
-    if(!a_ref.is_null_reference())
+    if(!a_res.is_null())
     {
-        auto unpacked = c_res::tras::pc_w::resource_ref_id{a_ref.get_user_id()};
-        fmt::print("{}{}: [ref to resource {}, type {}{}]\n",
-                   indent(a_indent_level), a_label, unpacked.resource_id,
-                   unpacked.section_type,
-                   a_ref.is_concrete_reference() ? " (concrete)" : "");
+        const auto type = static_cast<std::uint32_t>(a_res.type);
+        fmt::print("{}{}: [ref to resource {}, type {}]\n",
+                   indent(a_indent_level), a_label, a_res.id, type);
     }
     else
         fmt::print("{}{}: [null ref]\n", indent(a_indent_level), a_label);

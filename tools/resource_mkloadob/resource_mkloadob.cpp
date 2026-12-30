@@ -1,7 +1,8 @@
+#include "cdc_lib/resource/rsrc_resolve_object.h"
 #include <cassert>
 #include <cdc_lib/resource/rsrc_relocation.h>
 #include <cdc_lib/resource/tras/pc_w/tras_pc_w_relocation.h>
-#include <cdc_lib/resource/tras/pc_w/tras_pc_w_resource.h>
+#include <cdc_lib/resource/tras/pc_w/tras_pc_w_resolve_object.h>
 #include <cxxopts.hpp>
 #include <fmt/core.h>
 #include <fstream>
@@ -104,9 +105,11 @@ parse_reloc(const std::string& a_line, std::size_t a_current_offset)
         return std::nullopt;
     }
 
-    tras::pc_w::resource_ref_id ref_id{id_int, type_int};
+    // FIXME: Breaking change: this should probably not use target-specific
+    // section types.
+    const auto type_enum = tras::pc_w::to_section_type(type_int);
     cooked_relocation relocation = {};
-    relocation.resource = resource_ref{ref_id.pack()};
+    relocation.resource = {.type = type_enum.value(), .id = id_int};
     relocation.src_ptr_offset = static_cast<std::uint32_t>(a_current_offset);
     relocation.dest_ptr_offset = offset;
     relocation.type = ptr_type;

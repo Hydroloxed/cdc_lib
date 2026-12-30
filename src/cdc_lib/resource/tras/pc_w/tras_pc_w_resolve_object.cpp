@@ -60,6 +60,20 @@ read_string_list(score::binary_io::input_interface& a_input_interface,
 }
 } // namespace
 
+std::optional<cooked_resolve_section_type>
+to_section_type(std::uint32_t a_uint)
+{
+    if(!k_section_type_lookup.contains(a_uint))
+        return std::nullopt;
+    return k_section_type_lookup.lookup(a_uint);
+}
+
+std::uint32_t
+from_section_type(cooked_resolve_section_type a_type)
+{
+    return k_section_type_lookup.lookup_key(a_type);
+}
+
 std::unique_ptr<cooked_resolve_object>
 load_object(score::binary_io::input_interface& a_input_interface)
 {

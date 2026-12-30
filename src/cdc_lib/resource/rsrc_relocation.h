@@ -1,6 +1,6 @@
 #ifndef CDC_LIB_RESOURCE_RSRC_RELOCATION_H
 #define CDC_LIB_RESOURCE_RSRC_RELOCATION_H
-#include "rsrc_resource.h"
+#include "rsrc_resolve_object.h"
 #include <optional>
 
 namespace cdc_lib::resource
@@ -18,7 +18,7 @@ struct cooked_relocation
 {
     unsigned src_ptr_offset{0};
     unsigned dest_ptr_offset{0};
-    std::optional<resource_ref> resource{};
+    std::optional<cooked_resource_guid> resource{};
     cooked_relocation_type type{};
 
     [[nodiscard]] bool is_internal() const noexcept

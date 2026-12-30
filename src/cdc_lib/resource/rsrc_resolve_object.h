@@ -28,6 +28,12 @@ struct cooked_resource_guid
     std::uint32_t id{};
 
     auto operator<=>(const cooked_resource_guid&) const = default;
+    // FIXME: Should we have this at all? Added 2026-12-30 to make it easier
+    // to port from resource_ref. I don't think we ever *create* a null guid.
+    [[nodiscard]] bool is_null() const
+    {
+        return type == cooked_resolve_section_type::unknown && id == 0;
+    }
 };
 
 struct cooked_resolve_section

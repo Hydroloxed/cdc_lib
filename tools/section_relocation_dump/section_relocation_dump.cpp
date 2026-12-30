@@ -2,7 +2,6 @@
 #include <cdc_lib/resource/rsrc_relocation.h>
 #include <cdc_lib/resource/rsrc_resource.h>
 #include <cdc_lib/resource/tras/pc_w/tras_pc_w_relocation.h>
-#include <cdc_lib/resource/tras/pc_w/tras_pc_w_resource.h>
 #include <cxxopts.hpp>
 #include <fmt/core.h>
 #include <score/binary_io/binary_io.h>
@@ -12,15 +11,13 @@ namespace c_res = cdc_lib::resource;
 void
 dump_external_relocation(const c_res::cooked_relocation& a_relocation)
 {
-    if(!a_relocation.resource->is_null_reference())
+    if(!a_relocation.resource->is_null())
     {
-        auto unpacked = c_res::tras::pc_w::resource_ref_id{
-            a_relocation.resource->get_user_id()};
+        const auto type =
+            static_cast<std::uint32_t>(a_relocation.resource->type);
         fmt::print(
-            "external relocation to [ref to resource {}, type {}{}] @ {:#x}\n",
-            unpacked.resource_id, unpacked.section_type,
-            a_relocation.resource->is_concrete_reference() ? " (concrete)" : "",
-            a_relocation.src_ptr_offset);
+            "external relocation to [ref to resource {}, type {}] @ {:#x}\n",
+            a_relocation.resource->id, type, a_relocation.src_ptr_offset);
     }
     else
         fmt::print("external relocation to [null ref] @ {:#x}\n",
