@@ -1,10 +1,6 @@
 add_library( cdc_lib_render )
 
-if( CMAKE_CXX_COMPILER_ID MATCHES "Clang" )
-    target_compile_options( cdc_lib_render PRIVATE -Wall -Werror -pedantic-errors -Wextra )
-elseif( CMAKE_CXX_COMPILER_ID MATCHES "GNU" )
-    target_compile_options( cdc_lib_render PRIVATE -Wall -Werror -pedantic-errors -Wextra )
-endif()
+score_enable_strict_warnings( cdc_lib_render )
 
 target_sources( cdc_lib_render PRIVATE
     ${CMAKE_CURRENT_SOURCE_DIR}/render_material.cpp
