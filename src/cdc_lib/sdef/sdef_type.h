@@ -24,6 +24,8 @@ enum class sdef_primitive_type
     string
 };
 
+[[nodiscard]] bool primitive_is_int(sdef_primitive_type a_type);
+
 struct sdef_type_ref
 {
     std::string type_name{};

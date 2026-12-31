@@ -12,6 +12,8 @@ struct sdef_var
 {
     std::string name{};
     sdef_type_ref type{};
+    sdef_node* list_size_var{};
+    std::string list_size_var_name{}; //< Internal: Only used during parsing
 };
 
 struct sdef_enum

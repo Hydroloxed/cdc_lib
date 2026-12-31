@@ -99,7 +99,10 @@ parse_sobj_impl(sdef_node* a_sdef, sobj_node* a_parent,
     node->parent = a_parent;
     if(a_sdef->is_struct())
     {
-        std::vector<std::pair<std::size_t, resource::cooked_relocation*>>
+        const size_t k_no_list_size_var = -1;
+        // TODO: Change this to a struct
+        std::vector<std::tuple<sdef_node*, std::size_t, std::size_t,
+                               resource::cooked_relocation*>>
             pending_pointers{};
         for(const auto& child : a_sdef->children)
         {
@@ -126,23 +129,77 @@ parse_sobj_impl(sdef_node* a_sdef, sobj_node* a_parent,
                     {
                         assert(reloc->is_internal() &&
                                "Only internal pointers are supported");
-                        pending_pointers.emplace_back(node->children.size() - 1,
-                                                      reloc);
+                        pending_pointers.emplace_back(
+                            child.get(), node->children.size() - 1,
+                            k_no_list_size_var, reloc);
                     }
                     else
                     {
                         // Null pointer.
+                        // TODO: If the pointer is null we should probably
+                        // validate that the list size == 0
                     }
                 }
             }
         }
-        for(const auto& [var_idx, ptr] : pending_pointers)
+        for(auto& [sdef, var_idx, list_size_var_idx, ptr] : pending_pointers)
+        {
+            for(std::size_t i = 0; auto& child : node->children)
+            {
+                if(child->sdef == sdef->as_var().list_size_var)
+                    list_size_var_idx = i;
+                i++;
+            }
+        }
+        for(const auto& [sdef, var_idx, list_size_var_idx, ptr] :
+            pending_pointers)
         {
             auto& var = node->children.at(var_idx);
             const auto offset = ptr->dest_ptr_offset;
             resource::reloc_istream_scope scope{a_data, offset};
             assert((bool)scope);
-            read_var(var, node.get(), var->sdef, a_data);
+            if(list_size_var_idx == k_no_list_size_var)
+            {
+                // Pointer to single item
+                read_var(var, node.get(), var->sdef, a_data);
+            }
+            else
+            {
+                // List of n items
+                const auto* list_var =
+                    node->children.at(list_size_var_idx).get();
+                assert((list_var->var_data.is_int() ||
+                        list_var->var_data.is_uint()) &&
+                       "Bug in SDEF, non-integer list size. SDEF should have "
+                       "caught this.");
+                std::uintmax_t list_size = 0;
+                if(list_var->var_data.is_int())
+                {
+                    // TODO: We should do this validation for null pointers too
+                    if(list_var->var_data.as_int() < 0)
+                    {
+                        const auto& var_name = list_var->sdef->as_var().name;
+                        throw std::runtime_error{
+                            var_name + " was negative, but list sizes must "
+                                       "be positive (or zero)"};
+                    }
+                    list_size = list_var->var_data.as_int();
+                }
+                else
+                {
+                    list_size = list_var->var_data.as_uint();
+                }
+                for(std::uintmax_t i = 0; i < list_size; i++)
+                {
+                    auto list_item = std::make_unique<sobj_node>();
+                    read_var(list_item, var.get(), var->sdef, a_data);
+
+                    // type will be null for primitives
+                    list_item->sdef = var->sdef->as_var().type.type;
+                    list_item->parent = var.get();
+                    var->children.emplace_back(std::move(list_item));
+                }
+            }
         }
     }
     else if(a_sdef->is_var())

@@ -105,6 +105,45 @@ get_type(std::string_view a_type_name, sdef_node* a_node)
 }
 
 void
+resolve_list_size_attributes(sdef_node& a_struct_node)
+{
+    assert(a_struct_node.is_struct());
+
+    // FIXME: This can probably be done in a much nicer way...
+    for(auto& list_pointer : a_struct_node.children)
+    {
+        if(!list_pointer->is_var())
+            continue;
+
+        const auto& list_size_var_name =
+            list_pointer->as_var().list_size_var_name;
+        if(list_size_var_name.empty())
+            continue;
+
+        if(list_pointer->as_var().type.pointer_levels == 0)
+            throw std::runtime_error{
+                "Only pointers can have \"listsize\" attributes"};
+
+        for(auto& list_size : a_struct_node.children)
+        {
+            if(list_size->is_var() &&
+               list_size->as_var().name == list_size_var_name)
+            {
+                list_pointer->as_var().list_size_var = list_size.get();
+                break;
+            }
+        }
+        const auto* list_size_var = list_pointer->as_var().list_size_var;
+        if(!list_size_var)
+            throw std::runtime_error{list_size_var_name + " doesn't exist"};
+        const auto& list_size_type = list_size_var->as_var().type;
+        if(!primitive_is_int(list_size_type.primitive_type) ||
+           list_size_type.pointer_levels != 0)
+            throw std::runtime_error{list_size_var_name + "is not an integer"};
+    }
+}
+
+void
 do_subtree(tinyxml2::XMLElement* a_xml_node, sdef_node& a_node)
 {
     if(check_type(a_xml_node, "module"))
@@ -155,6 +194,8 @@ do_subtree(tinyxml2::XMLElement* a_xml_node, sdef_node& a_node)
         a_node.as_var().name = get_string_attr(a_xml_node, "name").value();
         const auto type_name = get_string_attr(a_xml_node, "type").value();
         a_node.as_var().type = get_type(type_name, &a_node);
+        const auto list_size_var_name = get_string_attr(a_xml_node, "listsize");
+        a_node.as_var().list_size_var_name = list_size_var_name.value_or("");
     }
     else
     {
@@ -168,6 +209,8 @@ do_subtree(tinyxml2::XMLElement* a_xml_node, sdef_node& a_node)
         auto& new_node = *a_node.children.back();
         do_subtree(child, new_node);
     }
+    if(a_node.is_struct())
+        resolve_list_size_attributes(a_node);
 }
 } // namespace
 

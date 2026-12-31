@@ -81,6 +81,9 @@ public:
             {
             case ci_name:
             {
+                // If the sdef is missing, it's probably a list item
+                if(!sobj->sdef)
+                    return QString::number(a_index.row());
                 // TODO: Factor this out into a common SDEF function...
                 if(sobj->sdef->is_var())
                     return QString{sobj->sdef->as_var().name.c_str()};

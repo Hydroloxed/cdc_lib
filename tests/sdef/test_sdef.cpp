@@ -246,4 +246,71 @@ TEST_CASE("sdef", "[sdef]")
         CHECK(sdef_tree.children.at(1)->as_var().type.type ==
               &*sdef_tree.children.at(0));
     };
+
+    SECTION("listsize attribute can only be used on pointers")
+    {
+        CHECK_THROWS(parse_sdef(R"(
+            <Struct name="XYZ">
+                <Var name="list1size" type="uint32" />
+                <Var name="list1" type="uint8" listsize="list1size" />
+            </Struct>)"));
+    }
+
+    SECTION("listsize attribute must name a var")
+    {
+        CHECK_THROWS(parse_sdef(R"(
+            <Struct name="XYZ">
+                <Var name="list1" type="uint8*" listsize="doesntexist" />
+            </Struct>)"));
+    }
+
+    SECTION("listsize var must be an integer")
+    {
+        CHECK_THROWS(parse_sdef(R"(
+            <Struct name="XYZ">
+                <Var name="list1size" type="float32" />
+                <Var name="list1" type="uint32*" listsize="list1size" />
+            </Struct>)"));
+        CHECK_THROWS(parse_sdef(R"(
+            <Struct name="XYZ">
+                <Var name="list1size" type="uint32*" />
+                <Var name="list1" type="uint32*" listsize="list1size" />
+            </Struct>)"));
+    }
+
+    SECTION("can use listsize attribute")
+    {
+        const auto sdef_tree = parse_sdef(R"(
+            <Struct name="XYZ">
+                <Var name="list1size" type="uint32" />
+                <Var name="list1" type="uint32*" listsize="list1size" />
+            </Struct>)");
+        const auto* list1size = sdef_tree.children.at(0).get();
+        const auto* list1 = sdef_tree.children.at(1).get();
+        CHECK(list1->as_var().list_size_var == list1size);
+    }
+
+    SECTION("can use listsize attribute with signed ints too")
+    {
+        const auto sdef_tree = parse_sdef(R"(
+            <Struct name="XYZ">
+                <Var name="list1size" type="int32" />
+                <Var name="list1" type="uint32*" listsize="list1size" />
+            </Struct>)");
+        const auto* list1size = sdef_tree.children.at(0).get();
+        const auto* list1 = sdef_tree.children.at(1).get();
+        CHECK(list1->as_var().list_size_var == list1size);
+    }
+
+    SECTION("listsize attribute can come after the list pointer")
+    {
+        const auto sdef_tree = parse_sdef(R"(
+            <Struct name="XYZ">
+                <Var name="list1" type="uint32*" listsize="list1size" />
+                <Var name="list1size" type="uint32" />
+            </Struct>)");
+        const auto* list1 = sdef_tree.children.at(0).get();
+        const auto* list1size = sdef_tree.children.at(1).get();
+        CHECK(list1->as_var().list_size_var == list1size);
+    }
 };

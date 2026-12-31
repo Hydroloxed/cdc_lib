@@ -331,4 +331,130 @@ TEST_CASE("sobj", "[sdef]")
         CHECK(sobj_var1->children.at(0)->sdef == sdef_var2);
         CHECK(sobj_var1->children.at(0)->var_data.as_uint() == 1);
     }
+
+    SECTION("can parse pointers to lists")
+    {
+        const std::string data = std::string{"\4\0\0\0\0\0\0\0\1\2\3\4", 12};
+        std::vector<cdc_lib::resource::cooked_relocation> relocations = {
+            {.src_ptr_offset = 4, .dest_ptr_offset = 8}};
+        auto streams = setup_stream(data, relocations);
+        auto sdef = cdc_lib::sdef::parse_sdef(R"(
+            <Struct name="SomeSuperStruct">
+                <Var name="size" type="uint32" />
+                <Var name="data" type="uint8*" listsize="size" />
+            </Struct>)");
+        auto sobj = cdc_lib::sdef::parse_sobj(&sdef, streams.ristream);
+        auto* sobj_size = sobj->children.at(0).get();
+        auto* sobj_data = sobj->children.at(1).get();
+        CHECK(sobj_size->var_data.as_uint() == 4);
+        CHECK(sobj_data->var_data.is_null());
+        CHECK(sobj_data->children.size() == 4);
+        CHECK(sobj_data->children.at(0)->var_data.as_uint() == 1);
+        CHECK(sobj_data->children.at(1)->var_data.as_uint() == 2);
+        CHECK(sobj_data->children.at(2)->var_data.as_uint() == 3);
+        CHECK(sobj_data->children.at(3)->var_data.as_uint() == 4);
+        CHECK(sobj_data->children.at(0)->sdef == nullptr);
+        CHECK(sobj_data->children.at(1)->sdef == nullptr);
+        CHECK(sobj_data->children.at(2)->sdef == nullptr);
+        CHECK(sobj_data->children.at(3)->sdef == nullptr);
+        CHECK(sobj_data->children.at(0)->parent == sobj_data);
+        CHECK(sobj_data->children.at(1)->parent == sobj_data);
+        CHECK(sobj_data->children.at(2)->parent == sobj_data);
+        CHECK(sobj_data->children.at(3)->parent == sobj_data);
+    }
+
+    SECTION("can parse pointers to empty lists")
+    {
+        const std::string data = std::string{"\0\0\0\0\0\0\0\0", 8};
+        std::vector<cdc_lib::resource::cooked_relocation> relocations = {
+            {.src_ptr_offset = 4, .dest_ptr_offset = 8}};
+        auto streams = setup_stream(data, relocations);
+        auto sdef = cdc_lib::sdef::parse_sdef(R"(
+            <Struct name="SomeSuperStruct">
+                <Var name="size" type="uint32" />
+                <Var name="data" type="uint32*" listsize="size" />
+            </Struct>)");
+        auto sobj = cdc_lib::sdef::parse_sobj(&sdef, streams.ristream);
+        auto* sobj_size = sobj->children.at(0).get();
+        auto* sobj_data = sobj->children.at(1).get();
+        CHECK(sobj_size->var_data.as_uint() == 0);
+        CHECK(sobj_data->var_data.is_null());
+        CHECK(sobj_data->children.size() == 0);
+    }
+
+    SECTION("can parse lists with size after pointer")
+    {
+        const std::string data = std::string{"\0\0\0\0\4\0\0\0\1\2\3\4", 12};
+        std::vector<cdc_lib::resource::cooked_relocation> relocations = {
+            {.src_ptr_offset = 0, .dest_ptr_offset = 8}};
+        auto streams = setup_stream(data, relocations);
+        auto sdef = cdc_lib::sdef::parse_sdef(R"(
+            <Struct name="SomeSuperStruct">
+            <Var name="data" type="uint8*" listsize="size" />
+            <Var name="size" type="uint32" />
+            </Struct>)");
+        auto sobj = cdc_lib::sdef::parse_sobj(&sdef, streams.ristream);
+        auto* sobj_data = sobj->children.at(0).get();
+        auto* sobj_size = sobj->children.at(1).get();
+        CHECK(sobj_size->var_data.as_uint() == 4);
+        CHECK(sobj_data->children.size() == 4);
+        CHECK(sobj_data->children.at(0)->var_data.as_uint() == 1);
+        CHECK(sobj_data->children.at(1)->var_data.as_uint() == 2);
+        CHECK(sobj_data->children.at(2)->var_data.as_uint() == 3);
+        CHECK(sobj_data->children.at(3)->var_data.as_uint() == 4);
+    }
+
+    SECTION("lists with signed sizes must be non-negative")
+    {
+        const auto data = std::string{"\xff\xff\xff\xff\0\0\0\0\1\2\3\4", 8};
+        std::vector<cdc_lib::resource::cooked_relocation> relocations = {
+            {.src_ptr_offset = 4, .dest_ptr_offset = 8}};
+        auto streams = setup_stream(data, relocations);
+        auto sdef = cdc_lib::sdef::parse_sdef(R"(
+            <Struct name="SomeSuperStruct">
+                <Var name="size" type="int32" />
+                <Var name="data" type="uint8*" listsize="size" />
+            </Struct>)");
+        CHECK_THROWS(cdc_lib::sdef::parse_sobj(&sdef, streams.ristream));
+    }
+
+    SECTION("can parse lists of structs")
+    {
+        const std::string data = std::string{"\2\0\0\0\0\0\0\0\1\2\3\4", 12};
+        std::vector<cdc_lib::resource::cooked_relocation> relocations = {
+            {.src_ptr_offset = 4, .dest_ptr_offset = 8}};
+        auto streams = setup_stream(data, relocations);
+        auto sdef = cdc_lib::sdef::parse_sdef(R"(
+            <Struct name="SomeSuperStruct">
+                <Struct name="ItemStruct">
+                    <Var name="a" type="uint8" />
+                    <Var name="b" type="uint8" />
+                </Struct>
+                <Var name="size" type="uint32" />
+                <Var name="data" type="ItemStruct*" listsize="size" />
+            </Struct>)");
+        auto sobj = cdc_lib::sdef::parse_sobj(&sdef, streams.ristream);
+        auto* sdef_struct = sdef.children.at(0).get();
+        auto* sdef_struct_a = sdef_struct->children.at(0).get();
+        auto* sdef_struct_b = sdef_struct->children.at(0).get();
+        auto* sobj_size = sobj->children.at(0).get();
+        auto* sobj_data = sobj->children.at(1).get();
+        auto* sobj_struct_1 = sobj_data->children.at(0).get();
+        auto* sobj_struct_2 = sobj_data->children.at(1).get();
+        CHECK(sobj_size->var_data.as_uint() == 2);
+        CHECK(sobj_data->var_data.is_null());
+        CHECK(sobj_data->children.size() == 2);
+        CHECK(sobj_struct_1->children.at(0)->var_data.as_uint() == 1);
+        CHECK(sobj_struct_1->children.at(1)->var_data.as_uint() == 2);
+        CHECK(sobj_struct_2->children.at(0)->var_data.as_uint() == 3);
+        CHECK(sobj_struct_2->children.at(1)->var_data.as_uint() == 4);
+        CHECK(sobj_struct_1->children.at(0)->parent == sobj_struct_1);
+        CHECK(sobj_struct_1->children.at(1)->parent == sobj_struct_1);
+        CHECK(sobj_struct_2->children.at(0)->parent == sobj_struct_2);
+        CHECK(sobj_struct_2->children.at(1)->parent == sobj_struct_2);
+        CHECK(sobj_struct_1->sdef == sdef_struct);
+        CHECK(sobj_struct_2->sdef == sdef_struct);
+        CHECK(sobj_struct_1->parent == sobj_data);
+        CHECK(sobj_struct_2->parent == sobj_data);
+    }
 };
