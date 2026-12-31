@@ -4,33 +4,31 @@
 
 TEST_CASE("sdef", "[sdef]")
 {
-    SECTION("can't have empty file")
-    {
-        CHECK_THROWS(cdc_lib::sdef::parse_sdef(""));
-    };
+    using namespace cdc_lib::sdef;
+
+    SECTION("can't have empty file") { CHECK_THROWS(parse_sdef("")); };
 
     SECTION("rejects invalid xml")
     {
-        CHECK_THROWS(cdc_lib::sdef::parse_sdef("<struct / \""));
-        CHECK_THROWS(
-            cdc_lib::sdef::parse_sdef("<struct name=\"abc\"></struct> < / \""));
+        CHECK_THROWS(parse_sdef("<struct / \""));
+        CHECK_THROWS(parse_sdef("<struct name=\"abc\"></struct> < / \""));
     };
 
     SECTION("rejects unknown elements")
     {
-        CHECK_THROWS(cdc_lib::sdef::parse_sdef("<IMadeThisElementUp/>"));
+        CHECK_THROWS(parse_sdef("<IMadeThisElementUp/>"));
     };
 
     SECTION("modules need a name and a namespace")
     {
-        CHECK_THROWS(cdc_lib::sdef::parse_sdef("<module/>"));
-        CHECK_THROWS(cdc_lib::sdef::parse_sdef("<module name=\"ABC123\"/>"));
-        CHECK_THROWS(cdc_lib::sdef::parse_sdef("<module namespace=\"cdc\"/>"));
+        CHECK_THROWS(parse_sdef("<module/>"));
+        CHECK_THROWS(parse_sdef("<module name=\"ABC123\"/>"));
+        CHECK_THROWS(parse_sdef("<module namespace=\"cdc\"/>"));
     };
 
     SECTION("can add a module")
     {
-        const auto sdef_tree = cdc_lib::sdef::parse_sdef(R"(
+        const auto sdef_tree = parse_sdef(R"(
             <module name="SomeModule" namespace="cdc">
             </module>)");
         CHECK(sdef_tree.is_module());
@@ -40,7 +38,7 @@ TEST_CASE("sdef", "[sdef]")
 
     SECTION("can't have nested modules")
     {
-        CHECK_THROWS(cdc_lib::sdef::parse_sdef(R"(
+        CHECK_THROWS(parse_sdef(R"(
             <module name="SomeModule" namespace="cdc">
                 <module name="SomeOtherModule" namespace="cdc">
                 </module>
@@ -49,43 +47,42 @@ TEST_CASE("sdef", "[sdef]")
 
     SECTION("can't have multiple root nodes")
     {
-        CHECK_THROWS(
-            cdc_lib::sdef::parse_sdef("<struct name=\"X\"/><struct />"));
+        CHECK_THROWS(parse_sdef("<struct name=\"X\"/><struct />"));
     };
 
     SECTION("a struct can't have an empty name")
     {
-        CHECK_THROWS(cdc_lib::sdef::parse_sdef("<struct></struct>"));
+        CHECK_THROWS(parse_sdef("<struct></struct>"));
     };
 
     SECTION("can add an empty struct correctly")
     {
-        const auto sdef_tree = cdc_lib::sdef::parse_sdef(
-            "<struct name=\"SomeSuperStruct\"></struct>");
+        const auto sdef_tree =
+            parse_sdef("<struct name=\"SomeSuperStruct\"></struct>");
         CHECK(sdef_tree.is_struct());
         CHECK(sdef_tree.as_struct().name == "SomeSuperStruct");
     };
 
     SECTION("sets parent correctly")
     {
-        const auto sdef_tree = cdc_lib::sdef::parse_sdef(
-            "<struct name=\"SomeSuperStruct\"><var name=\"SomeVar\" "
-            "type=\"int32\" /></struct>");
+        const auto sdef_tree =
+            parse_sdef("<struct name=\"SomeSuperStruct\"><var name=\"SomeVar\" "
+                       "type=\"int32\" /></struct>");
         CHECK(sdef_tree.is_struct());
         CHECK(sdef_tree.children.at(0)->parent == &sdef_tree);
     };
 
     SECTION("element names are case-insensitive")
     {
-        const auto sdef_tree = cdc_lib::sdef::parse_sdef(
-            "<Struct name=\"SomeSuperStruct\"></Struct>");
+        const auto sdef_tree =
+            parse_sdef("<Struct name=\"SomeSuperStruct\"></Struct>");
         CHECK(sdef_tree.is_struct());
         CHECK(sdef_tree.as_struct().name == "SomeSuperStruct");
     };
 
     SECTION("can add a var")
     {
-        const auto sdef_tree = cdc_lib::sdef::parse_sdef(
+        const auto sdef_tree = parse_sdef(
             R"(<struct name="SomeSuperStruct"><var name="SomeVar" type="int32" /></struct>)");
         CHECK(sdef_tree.is_struct());
         CHECK(sdef_tree.as_struct().name == "SomeSuperStruct");
@@ -97,17 +94,16 @@ TEST_CASE("sdef", "[sdef]")
 
     SECTION("a var needs a name and a type")
     {
-        CHECK_THROWS(cdc_lib::sdef::parse_sdef(
-            R"(<struct name="SomeSuperStruct"><var /></struct>)"));
-        CHECK_THROWS(cdc_lib::sdef::parse_sdef(
+        CHECK_THROWS(
+            parse_sdef(R"(<struct name="SomeSuperStruct"><var /></struct>)"));
+        CHECK_THROWS(parse_sdef(
             R"(<struct name="SomeSuperStruct"><var name="SomeVar" /></struct>)"));
-        CHECK_THROWS(cdc_lib::sdef::parse_sdef(
+        CHECK_THROWS(parse_sdef(
             R"(<struct name="SomeSuperStruct"><var type="SomeType" /></struct>)"));
     };
 
     SECTION("variables can have primitive types")
     {
-        using namespace cdc_lib::sdef;
         const std::vector types = {
             std::pair{"bool8", sdef_primitive_type::bool8},
             std::pair{"int8", sdef_primitive_type::int8},
@@ -137,7 +133,7 @@ TEST_CASE("sdef", "[sdef]")
 
     SECTION("throws on invalid variable types")
     {
-        CHECK_THROWS(cdc_lib::sdef::parse_sdef(
+        CHECK_THROWS(parse_sdef(
             R"(<struct name="SomeSuperStruct"><var name="SomeVar" type="MadeUpType"/></struct>)"));
     };
 
@@ -145,10 +141,9 @@ TEST_CASE("sdef", "[sdef]")
     {
         auto test_case = [](const char* a_typestr)
         {
-            cdc_lib::sdef::parse_sdef(
-                std::string{"<struct name=\"somesuperstruct\"><var "
-                            "name=\"whatever\" type=\""} +
-                a_typestr + "\" /></struct>");
+            parse_sdef(std::string{"<struct name=\"somesuperstruct\"><var "
+                                   "name=\"whatever\" type=\""} +
+                       a_typestr + "\" /></struct>");
         };
         CHECK_THROWS(test_case("uint32*abcvsdfgh"));
         CHECK_THROWS(test_case("*uint32"));
@@ -157,9 +152,7 @@ TEST_CASE("sdef", "[sdef]")
 
     SECTION("variables can have pointer types")
     {
-        using namespace cdc_lib::sdef;
-
-        const auto sdef_tree = cdc_lib::sdef::parse_sdef(R"(
+        const auto sdef_tree = parse_sdef(R"(
             <Struct name="SomeSuperStruct">
                 <Var name="SomeVar1" type="uint32*" />
                 <Var name="SomeVar2" type="uint32**" />
@@ -174,9 +167,7 @@ TEST_CASE("sdef", "[sdef]")
 
     SECTION("variables can have pointer types to structs")
     {
-        using namespace cdc_lib::sdef;
-
-        const auto sdef_tree = cdc_lib::sdef::parse_sdef(R"(
+        const auto sdef_tree = parse_sdef(R"(
             <Struct name="SomeSuperStruct">
                 <Struct name="AnotherStruct">
                 </Struct>
@@ -189,22 +180,20 @@ TEST_CASE("sdef", "[sdef]")
 
     SECTION("an enum needs a name and an underlying type")
     {
-        CHECK_THROWS(cdc_lib::sdef::parse_sdef(R"(<Enum></Enum>)"));
-        CHECK_THROWS(
-            cdc_lib::sdef::parse_sdef(R"(<Enum name="SomeSuperEnum"></Enum>)"));
-        CHECK_THROWS(
-            cdc_lib::sdef::parse_sdef(R"(<Enum underlying="uint32"></Enum>)"));
+        CHECK_THROWS(parse_sdef(R"(<Enum></Enum>)"));
+        CHECK_THROWS(parse_sdef(R"(<Enum name="SomeSuperEnum"></Enum>)"));
+        CHECK_THROWS(parse_sdef(R"(<Enum underlying="uint32"></Enum>)"));
     };
 
     SECTION("an enum must have a valid underlying type")
     {
-        CHECK_THROWS(cdc_lib::sdef::parse_sdef(
+        CHECK_THROWS(parse_sdef(
             R"(<Enum name="SomeSuperEnum" underlying="uint651243"></Enum>)"));
     };
 
     SECTION("enums must be declared before use")
     {
-        CHECK_THROWS(cdc_lib::sdef::parse_sdef(R"(
+        CHECK_THROWS(parse_sdef(R"(
             <Struct name="SomeSuperStruct">
                 <Var name="SomeSuperVar" type="SomeSuperEnum" />
                 <Enum name="SomeSuperEnum" underlying="uint651243">
@@ -214,9 +203,7 @@ TEST_CASE("sdef", "[sdef]")
 
     SECTION("can add an empty enum correctly")
     {
-        using namespace cdc_lib::sdef;
-
-        const auto sdef_tree = cdc_lib::sdef::parse_sdef(
+        const auto sdef_tree = parse_sdef(
             R"(<Enum name="SomeSuperEnum" underlying="uint32"></Enum>)");
         CHECK(sdef_tree.is_enum());
         CHECK(sdef_tree.as_enum().name == "SomeSuperEnum");
@@ -227,9 +214,7 @@ TEST_CASE("sdef", "[sdef]")
 
     SECTION("enums types are resolved correctly")
     {
-        using namespace cdc_lib::sdef;
-
-        const auto sdef_tree = cdc_lib::sdef::parse_sdef(R"(
+        const auto sdef_tree = parse_sdef(R"(
             <Struct name="XYZ">
                 <Enum name="SomeSuperEnum" underlying="uint32"></Enum>
                 <Var name="SomeSuperVariable" type="SomeSuperEnum" />
@@ -246,9 +231,7 @@ TEST_CASE("sdef", "[sdef]")
 
     SECTION("struct types are resolved correctly")
     {
-        using namespace cdc_lib::sdef;
-
-        const auto sdef_tree = cdc_lib::sdef::parse_sdef(R"(
+        const auto sdef_tree = parse_sdef(R"(
             <Struct name="XYZ">
                 <Struct name="SomeSuperStruct">
                 </Struct>
